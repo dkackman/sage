@@ -8,9 +8,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { LoadingButton } from '@/components/ui/loading-button';
-import { useBiometric } from '@/hooks/useBiometric';
+import { usePassword } from '@/hooks/usePassword';
 import { useErrors } from '@/hooks/useErrors';
 import { useFeeRates } from '@/hooks/useFeeRates';
+import type { CustomError } from '@/contexts/ErrorContext';
 import { useWallet } from '@/contexts/WalletContext';
 import { IDENTITY_SIGNATURE, stringifySpendBundle } from '@/lib/spendBundle';
 import { fromMojos } from '@/lib/utils';
@@ -77,7 +78,7 @@ export default function ConfirmationDialog({
   const ticker = walletState.sync.unit.ticker;
 
   const { addError } = useErrors();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
   const { isReadOnly, allowUnsigned } = useWallet();
 
   const isColdWalletUnsignedMode = isReadOnly && allowUnsigned;
@@ -561,9 +562,11 @@ export default function ConfirmationDialog({
                   <ReadOnlyButton
                     size='sm'
                     onClick={async () => {
-                      if ((await promptIfEnabled()) && isMounted()) {
+                      const auth = await authenticate();
+                      if (auth && isMounted()) {
                         commands
                           .signCoinSpends({
+                            password: auth.password,
                             coin_spends:
                               response === null
                                 ? []
@@ -694,16 +697,23 @@ export default function ConfirmationDialog({
                     response !== null &&
                     'coin_spends' in response
                   ) {
-                    if (!(await promptIfEnabled()) || !isMounted()) return;
+                    const auth = await authenticate();
+                    if (!auth || !isMounted()) return;
 
+                    let wrongPassword = false;
                     const data = await commands
                       .signCoinSpends({
+                        password: auth.password,
                         coin_spends: response.coin_spends,
                       })
-                      .catch(addError);
+                      .catch((error: CustomError) => {
+                        wrongPassword = error.kind === 'password';
+                        addError(error);
+                      });
 
                     if (!isMounted()) return;
-                    if (!data) return reset();
+                    // A mistyped password can be retried without building the transaction again.
+                    if (!data) return wrongPassword ? undefined : reset();
 
                     finalSignature = data.spend_bundle.aggregated_signature;
                   }

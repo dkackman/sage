@@ -56,7 +56,12 @@ vi.mock('@/state', () => ({
 vi.mock('@/contexts/WalletContext', () => ({ useWallet: () => mocks }));
 vi.mock('@/components/Header', () => ({ default: () => null }));
 vi.mock('theme-o-rama', () => ({ useTheme: () => ({ currentTheme: null }) }));
-vi.mock('@/hooks/useBiometric', () => ({ useBiometric: () => mocks }));
+vi.mock('@/hooks/usePassword', () => ({
+  usePassword: () => ({
+    authenticate: async () =>
+      (await mocks.promptIfEnabled()) ? { password: null } : null,
+  }),
+}));
 const transaction = { summary: { fee: 0, inputs: [] }, coin_spends: [] };
 
 beforeEach(() => {

@@ -202,7 +202,7 @@ impl Sage {
         let wallet = self.wallet()?;
 
         // Checked first, so watch wallets get a clear error rather than an unknown key.
-        let master_sk = self.master_secret_key(&wallet)?;
+        let master_sk = self.master_secret_key(&wallet, req.password.as_ref())?;
 
         let public_key = parse_public_key(req.public_key)?;
         let Some(info) = wallet.db.derivation(public_key).await? else {
@@ -234,7 +234,7 @@ impl Sage {
         let wallet = self.wallet()?;
 
         // Checked first, so watch wallets get a clear error rather than an unknown key.
-        let master_sk = self.master_secret_key(&wallet)?;
+        let master_sk = self.master_secret_key(&wallet, req.password.as_ref())?;
 
         let p2_puzzle_hash = self.parse_address(req.address)?;
         let Some(public_key) = wallet.db.public_key(p2_puzzle_hash).await? else {

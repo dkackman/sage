@@ -32,6 +32,7 @@ import { CustomError } from '@/contexts/ErrorContext';
 import { useWallet } from '@/contexts/WalletContext';
 import { useErrors } from '@/hooks/useErrors';
 import { useLogout } from '@/hooks/useLogout';
+import { usePassword } from '@/hooks/usePassword';
 import { useScannerOrClipboard } from '@/hooks/useScannerOrClipboard';
 import {
   clearState,
@@ -302,6 +303,7 @@ export function WalletSettings({ fingerprint }: { fingerprint: number }) {
 
 export function WalletSyncSettings({ fingerprint }: { fingerprint: number }) {
   const { addError } = useErrors();
+  const { authenticate } = usePassword();
 
   const walletState = useWalletState();
 
@@ -395,14 +397,21 @@ export function WalletSyncSettings({ fingerprint }: { fingerprint: number }) {
     },
   });
 
-  const handler = (values: z.infer<typeof schema>) => {
+  const handler = async (values: z.infer<typeof schema>) => {
+    const deriveHardened = Boolean(key?.has_secrets && hardened);
+
+    // Hardened keys are derived from the secret key, which needs the password.
+    const auth = deriveHardened ? await authenticate() : { password: null };
+    if (!auth) return;
+
     setPending(true);
 
     commands
       .increaseDerivationIndex({
         index: parseInt(values.index),
-        hardened: key?.has_secrets && hardened,
+        hardened: deriveHardened,
         unhardened,
+        password: auth.password,
       })
       .then(() => {
         setDeriveOpen(false);

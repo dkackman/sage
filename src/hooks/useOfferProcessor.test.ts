@@ -12,8 +12,10 @@ const bindings = vi.hoisted(() => ({
 }));
 
 vi.mock('@/bindings', () => ({ commands: bindings }));
-vi.mock('@/hooks/useBiometric', () => ({
-  useBiometric: () => ({ promptIfEnabled: () => Promise.resolve(true) }),
+vi.mock('@/hooks/usePassword', () => ({
+  usePassword: () => ({
+    authenticate: () => Promise.resolve({ password: null }),
+  }),
 }));
 vi.mock('@/state', () => ({
   useWalletState: () => ({ sync: { unit: { precision: 12 } } }),
@@ -144,6 +146,7 @@ describe('useOfferProcessor', () => {
 
       expect(bindings.makeOffer).not.toHaveBeenCalled();
       expect(bindings.makePartialOffer).toHaveBeenCalledWith({
+        password: null,
         offered_asset: { asset_id: null, amount: '1000000000000' },
         requested_asset: { asset_id: 'aa', amount: '2000' },
         min_requested_amount: '500',

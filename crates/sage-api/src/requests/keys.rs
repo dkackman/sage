@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{KeyInfo, SecretKeyInfo, WalletInfo};
+use crate::{KeyInfo, Password, SecretKeyInfo, WalletInfo};
 
 /// Login to a wallet using a fingerprint
 #[cfg_attr(
@@ -224,7 +224,7 @@ pub struct DeleteDatabaseResponse {}
         description = "Permanently delete a wallet, along with its synced data. The keys the wallet uses, such as a BLS wallet's own key, are removed from the keychain too, unless delete_keys is false. Keys that another wallet still uses are always kept. This can't be undone."
     )
 )]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "tauri", derive(specta::Type))]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct DeleteWallet {
@@ -236,6 +236,10 @@ pub struct DeleteWallet {
     #[serde(default = "yes")]
     #[cfg_attr(feature = "openapi", schema(default = true))]
     pub delete_keys: bool,
+    /// The key's password, if it has one. Only checked when the key would be removed
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for wallet deletion
@@ -431,13 +435,17 @@ pub struct AddKeyResponse {
         description = "Permanently remove a key from the keychain. A key that a wallet uses can only be removed by deleting the wallet. This can't be undone."
     )
 )]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "tauri", derive(specta::Type))]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct DeleteKey {
     /// Key fingerprint
     #[cfg_attr(feature = "openapi", schema(example = 1_234_567_890))]
     pub fingerprint: u32,
+    /// The key's password, if it has one. Only checked when the key would be removed
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for key removal
@@ -455,13 +463,17 @@ pub struct DeleteKeyResponse {}
         description = "Get the secret key of a key in the keychain, along with its mnemonic if one was saved. Returns null if the key isn't in the keychain or only its public key is stored."
     )
 )]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "tauri", derive(specta::Type))]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct GetSecretKey {
     /// Wallet fingerprint
     #[cfg_attr(feature = "openapi", schema(example = 1_234_567_890))]
     pub fingerprint: u32,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with secret key information
@@ -475,6 +487,36 @@ pub struct GetSecretKeyResponse {
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub secrets: Option<SecretKeyInfo>,
 }
+
+/// Change a key's password
+#[cfg_attr(
+    feature = "openapi",
+    crate::openapi_attr(
+        tag = "Keys",
+        description = "Encrypt a key's secrets under a new password. Pass an empty old_password if the key has none, and an empty new_password to remove it. A forgotten password can't be recovered."
+    )
+)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "tauri", derive(specta::Type))]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ChangePassword {
+    /// Key fingerprint
+    #[cfg_attr(feature = "openapi", schema(example = 1_234_567_890))]
+    pub fingerprint: u32,
+    /// The current password, or empty if the key has none
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub old_password: Password,
+    /// The new password, or empty to remove it
+    #[cfg_attr(feature = "openapi", schema(value_type = String))]
+    pub new_password: Password,
+}
+
+/// Response after changing a key's password
+#[cfg_attr(feature = "openapi", crate::openapi_attr(tag = "Keys"))]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[cfg_attr(feature = "tauri", derive(specta::Type))]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ChangePasswordResponse {}
 
 /// Get the receive address for any wallet without switching sessions
 #[cfg_attr(

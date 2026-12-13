@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Amount, CoinSpendJson, HandleConfirmation, SpendBundleJson, TransactionSummary};
+use crate::{
+    Amount, CoinSpendJson, HandleConfirmation, Password, SpendBundleJson, TransactionSummary,
+};
 
 /// Send XCH to an address
 #[cfg_attr(
@@ -54,6 +56,10 @@ pub struct SendXch {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Send XCH to multiple addresses
@@ -93,6 +99,10 @@ pub struct BulkSendXch {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Combine multiple coins into one
@@ -122,6 +132,10 @@ pub struct Combine {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Split coins into multiple smaller coins
@@ -153,6 +167,10 @@ pub struct Split {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Automatically combine XCH coins
@@ -184,6 +202,10 @@ pub struct AutoCombineXch {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for auto-combine XCH
@@ -231,6 +253,10 @@ pub struct AutoCombineCat {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for auto-combine CAT
@@ -282,6 +308,10 @@ pub struct IssueCat {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Send CAT tokens to an address
@@ -335,6 +365,10 @@ pub struct SendCat {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Send CAT tokens to multiple addresses
@@ -380,6 +414,10 @@ pub struct BulkSendCat {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 fn yes() -> bool {
@@ -418,6 +456,10 @@ pub struct MultiSend {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Individual payment in a multi-send transaction
@@ -466,6 +508,10 @@ pub struct CreateDid {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Mint multiple NFTs in one transaction
@@ -501,6 +547,10 @@ pub struct BulkMintNfts {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for bulk NFT minting
@@ -603,6 +653,10 @@ pub struct TransferNfts {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Add a URI to an NFT
@@ -636,6 +690,10 @@ pub struct AddNftUri {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Type of NFT URI
@@ -680,6 +738,10 @@ pub struct AssignNftsToDid {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Transfer DIDs to a new address
@@ -720,6 +782,10 @@ pub struct TransferDids {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Normalize DIDs to latest state
@@ -749,6 +815,10 @@ pub struct NormalizeDids {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Asset specification for options
@@ -800,6 +870,10 @@ pub struct MintOption {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response for minting an option
@@ -843,6 +917,10 @@ pub struct ExerciseOptions {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Cancel options
@@ -872,6 +950,10 @@ pub struct CancelOptions {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Transfer options to another address
@@ -912,6 +994,10 @@ pub struct TransferOptions {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Finalize the clawback for a set of coins
@@ -941,6 +1027,10 @@ pub struct FinalizeClawback {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Claim Clawback
@@ -970,6 +1060,10 @@ pub struct ClaimClawback {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Sign coin spends to create a transaction
@@ -999,6 +1093,10 @@ pub struct SignCoinSpends {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub aggregated_signature: Option<String>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with signed spend bundle

@@ -14,7 +14,8 @@ export async function handleCreateOffer(
   params: Params<'chia_createOffer'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
@@ -22,6 +23,7 @@ export async function handleCreateOffer(
   assertNotExpired(params.expiresAt);
 
   const data = await commands.makeOffer({
+    password: auth.password,
     fee: params.fee ?? 0,
     offered_assets: params.offerAssets.map((asset) => ({
       asset_id: asset.assetId === '' ? null : asset.assetId,
@@ -46,7 +48,8 @@ export async function handleCreatePartialOffer(
   params: Params<'chia_createPartialOffer'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
@@ -73,6 +76,7 @@ export async function handleCreatePartialOffer(
   }
 
   const data = await commands.makePartialOffer({
+    password: auth.password,
     offered_asset: {
       asset_id:
         params.offerAsset.assetId === '' ? null : params.offerAsset.assetId,
@@ -108,7 +112,8 @@ export async function handleTakeOffer(
   params: Params<'chia_takeOffer'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
@@ -126,6 +131,7 @@ export async function handleTakeOffer(
   }
 
   const data = await commands.takeOffer({
+    password: auth.password,
     offer: params.offer,
     fee: params.fee ?? 0,
     amount: params.amount ?? null,
@@ -139,7 +145,8 @@ export async function handleCancelOffer(
   params: Params<'chia_cancelOffer'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
@@ -159,6 +166,7 @@ export async function handleCancelOffer(
   }
 
   await commands.cancelOffer({
+    password: auth.password,
     offer_id: params.id,
     fee: params.fee ?? 0,
     auto_submit: true,

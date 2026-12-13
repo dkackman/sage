@@ -35,10 +35,12 @@ import BigNumber from 'bignumber.js';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useNetwork } from '@/hooks/useNetwork';
+import { usePassword } from '@/hooks/usePassword';
 
 export function Offer() {
   const { offer } = useParams();
   const { addError } = useErrors();
+  const { authenticate } = usePassword();
   const { isReadOnly } = useWallet();
   const walletState = useWalletState();
   const navigate = useNavigate();
@@ -172,11 +174,15 @@ export function Offer() {
       return;
     }
 
+    const auth = await authenticate();
+    if (!auth) return;
+
     try {
       const result = await commands.takeOffer({
         offer: resolvedOffer,
         amount: partial && fillMojos ? fillMojos.toString() : null,
         ...(await feeParams(fee, walletState.sync.unit.precision)),
+        password: auth.password,
       });
       setResponse(result);
     } catch (error) {

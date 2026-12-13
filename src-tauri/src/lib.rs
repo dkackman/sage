@@ -53,6 +53,7 @@ macro_rules! sage_commands {
             commands::add_key,
             commands::delete_key,
             commands::get_secret_key,
+            commands::change_password,
             commands::send_xch,
             commands::bulk_send_xch,
             commands::combine,

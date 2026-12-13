@@ -180,8 +180,14 @@ impl Sage {
             ctx.take()
         });
 
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 }
 

@@ -137,7 +137,8 @@ export async function handleSend(
   params: Params<'chia_send'>,
   context: HandlerContext,
 ): Promise<Return<'chia_send'>> {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
@@ -148,6 +149,7 @@ export async function handleSend(
   if (assetId) {
     await withHandleConfirmation((confirmed_handles) =>
       commands.sendCat({
+        password: auth.password,
         asset_id: assetId,
         address: params.address,
         amount: params.amount,
@@ -160,6 +162,7 @@ export async function handleSend(
   } else {
     await withHandleConfirmation((confirmed_handles) =>
       commands.sendXch({
+        password: auth.password,
         address: params.address,
         amount: params.amount,
         fee: params.fee ?? 0,
@@ -183,23 +186,29 @@ export async function handleSignMessageByAddress(
   params: Params<'chia_signMessageByAddress'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
-  return await commands.signMessageByAddress(params);
+  return await commands.signMessageByAddress({
+    ...params,
+    password: auth.password,
+  });
 }
 
 export async function handleBulkMintNfts(
   params: Params<'chia_bulkMintNfts'>,
   context: HandlerContext,
 ): Promise<Return<'chia_bulkMintNfts'>> {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
   const response = await withHandleConfirmation((confirmed_handles) =>
     commands.bulkMintNfts({
+      password: auth.password,
       did_id: params.did,
       fee: params.fee ?? 0,
       auto_submit: true,

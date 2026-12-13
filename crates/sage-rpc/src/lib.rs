@@ -57,7 +57,7 @@ where
             let status = match error.kind() {
                 ErrorKind::Api | ErrorKind::Recipient => StatusCode::BAD_REQUEST,
                 ErrorKind::NotFound => StatusCode::NOT_FOUND,
-                ErrorKind::Unauthorized => StatusCode::UNAUTHORIZED,
+                ErrorKind::Unauthorized | ErrorKind::Password => StatusCode::UNAUTHORIZED,
                 ErrorKind::AlreadyRunning => StatusCode::CONFLICT,
                 ErrorKind::DatabaseMigration
                 | ErrorKind::SharedDatabaseMigration

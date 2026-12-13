@@ -1,6 +1,6 @@
 import { commands, SpendBundleJson, TransactionSummary } from '@/bindings';
-import { useBiometric } from '@/hooks/useBiometric';
 import { useErrors } from '@/hooks/useErrors';
+import { usePassword } from '@/hooks/usePassword';
 import {
   isUnsigned,
   parseSpendBundle,
@@ -46,7 +46,7 @@ export function ImportSpendBundleDialog({
   onSubmitted,
 }: ImportSpendBundleDialogProps) {
   const { addError } = useErrors();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
 
   const [input, setInput] = useState('');
   const [parseError, setParseError] = useState<string | null>(null);
@@ -128,7 +128,8 @@ export function ImportSpendBundleDialog({
 
     const id = requestId.current;
 
-    if (!(await promptIfEnabled()) || id !== requestId.current) return;
+    const auth = await authenticate();
+    if (!auth || id !== requestId.current) return;
 
     setPending('sign');
 
@@ -140,6 +141,7 @@ export function ImportSpendBundleDialog({
           coin_spends: spendBundle.coin_spends,
           partial: true,
           aggregated_signature: spendBundle.aggregated_signature,
+          password: auth.password,
         })
         .catch(addError);
 

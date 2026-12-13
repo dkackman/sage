@@ -102,6 +102,7 @@ impl From<WalletSendXchParams> for SendXch {
             confirmed_handles: Vec::new(),
             fee_per_cost: None,
             deduct_fee: false,
+            password: None,
         }
     }
 }
@@ -112,6 +113,7 @@ async fn execute_send_xch(
     confirmed_address: Option<String>,
 ) -> BridgeHandleResult {
     let mut request = SendXch::from(params);
+    request.password = tools.password.cloned();
 
     if let Some(address) = confirmed_address {
         request.confirmed_handles.push(HandleConfirmation {
@@ -140,7 +142,7 @@ async fn execute_send_xch(
                     BridgeMethodHandleError::new("recipient_changed", message)
                 }
                 Some(_) => BridgeMethodHandleError::new("recipient_unresolved", message),
-                None => BridgeMethodHandleError::internal_error(message),
+                None => BridgeMethodHandleError::wallet_error("wallet.sendXch", &err),
             }
         })?;
 
@@ -188,8 +190,18 @@ impl BridgeMethod for WalletSendXch {
         tools: BridgeTools<'_>,
         request: &RustBridgeRequest,
     ) -> BridgeApprovalRequestResult {
-        let Some(mut approval) = self.approval_request(ctx, request)? else {
-            return Ok(None);
+        let mut approval = match self.approval_request(ctx, request)? {
+            Some(approval) => approval,
+            // Auto submit can't sign for a wallet with a password, which the user has to enter.
+            None if tools.app_state.read().await.is_password_protected() => {
+                RustBridgeApprovalRequest {
+                    body: RustBridgeApprovalBody::SendXch {
+                        summary: parse_required_params(self, request)?,
+                        handle: None,
+                    },
+                }
+            }
+            None => return Ok(None),
         };
 
         if let RustBridgeApprovalBody::SendXch { summary, handle } = &mut approval.body

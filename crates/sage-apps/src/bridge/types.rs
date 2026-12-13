@@ -1,4 +1,4 @@
-use sage_api::HandleRecord;
+use sage_api::{HandleRecord, Password};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
@@ -66,6 +66,9 @@ pub struct ResolveBridgeApprovalArgs {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approval_response: Option<RustBridgeApprovalResponse>,
+    /// The wallet's password, entered while approving a request that signs or reveals secrets.
+    #[serde(default)]
+    pub password: Option<Password>,
 }
 
 #[derive(Debug, Clone, Deserialize, Type)]

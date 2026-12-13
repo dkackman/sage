@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::TokenRecord;
+use crate::{Password, TokenRecord};
 
 /// Resynchronize a `CAT` token's metadata from an external source
 #[cfg_attr(
@@ -272,7 +272,7 @@ pub struct RedownloadNftResponse {}
         description = "Derive the active wallet's addresses until there are the given number of each kind, and start syncing them. Hardened addresses need the wallet's secret key, so pass hardened as false for a wallet without one. Not supported by watch wallets."
     )
 )]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "tauri", derive(specta::Type))]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct IncreaseDerivationIndex {
@@ -285,6 +285,10 @@ pub struct IncreaseDerivationIndex {
     /// The target derivation index to increase to
     #[cfg_attr(feature = "openapi", schema(example = 100))]
     pub index: u32,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response after increasing the derivation index

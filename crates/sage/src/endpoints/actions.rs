@@ -11,7 +11,7 @@ use sage_api::{
     IncreaseDerivationIndex, IncreaseDerivationIndexResponse, RedownloadNft, RedownloadNftResponse,
     ResyncCat, ResyncCatResponse, UpdateCat, UpdateCatResponse, UpdateDid, UpdateDidResponse,
     UpdateNft, UpdateNftCollection, UpdateNftCollectionResponse, UpdateNftResponse, UpdateOption,
-    UpdateOptionResponse,
+    UpdateOptionResponse, password_bytes,
 };
 use sage_assets::{DexieCat, XchUsdPrice};
 use sage_database::{Asset, AssetKind, Derivation};
@@ -202,8 +202,9 @@ impl Sage {
         let mut derivations = Vec::new();
 
         if hardened {
-            let (_mnemonic, Some(master_sk)) =
-                self.keychain.extract_secrets(wallet.fingerprint, b"")?
+            let (_mnemonic, Some(master_sk)) = self
+                .keychain
+                .extract_secrets(wallet.fingerprint, password_bytes(req.password.as_ref()))?
             else {
                 return Err(Error::NoSigningKey);
             };

@@ -148,6 +148,7 @@ async fn alice_with_assets(app: &mut TestApp) -> Result<(u32, Holdings, Vec<Stri
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -173,6 +174,7 @@ async fn alice_with_assets(app: &mut TestApp) -> Result<(u32, Holdings, Vec<Stri
         auto_submit: true,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -213,6 +215,7 @@ async fn alice_with_nft_apart(app: &mut TestApp) -> Result<(u32, Holdings, Strin
         auto_submit: true,
         confirmed_handles: Vec::new(),
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -356,6 +359,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
             coin_ids: None,
             fee_per_cost: None,
             deduct_fee: false,
+            password: None,
         })
         .await
         .expect_err("watch wallets can't send");
@@ -367,6 +371,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
             fee: Amount::u64(0),
             auto_submit: false,
             fee_per_cost: None,
+            password: None,
         })
         .await
         .expect_err("watch wallets can't create DIDs");
@@ -378,6 +383,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
             auto_submit: false,
             partial: true,
             aggregated_signature: None,
+            password: None,
         })
         .await
         .expect_err("watch wallets can't sign");
@@ -390,6 +396,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
         .sign_message_by_address(SignMessageByAddress {
             message: hex::encode("hello"),
             address: alice_address.clone(),
+            password: None,
         })
         .await
         .expect_err("watch wallets can't sign messages");
@@ -400,6 +407,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
             hardened: None,
             unhardened: None,
             index: 10,
+            password: None,
         })
         .await
         .expect_err("watch wallets don't derive");
@@ -418,6 +426,7 @@ async fn watch_wallets_are_read_only() -> Result<()> {
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
 
@@ -558,6 +567,7 @@ async fn rejects_invalid_watch_wallets() -> Result<()> {
     app.delete_wallet(DeleteWallet {
         fingerprint: watch,
         delete_keys: true,
+        password: None,
     })
     .await?;
     assert!(

@@ -1,6 +1,6 @@
 import { commands, MakeOfferResponse, OfferAmount } from '@/bindings';
-import { useBiometric } from '@/hooks/useBiometric';
 import { futureExpirationTimestamp } from '@/lib/expiration';
+import { usePassword } from '@/hooks/usePassword';
 import { feeParams } from '@/lib/fees';
 import { canBePartialOffer } from '@/lib/partialOffers';
 import { toMojos } from '@/lib/utils';
@@ -40,7 +40,7 @@ export function useOfferProcessor({
   onProgress,
 }: UseOfferProcessorProps): UseOfferProcessorReturn {
   const walletState = useWalletState();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
   const [createdOffers, setCreatedOffers] = useState<CreatedOffer[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const isCancelled = useRef(false);
@@ -65,8 +65,9 @@ export function useOfferProcessor({
       expiresAtSecond = futureExpirationTimestamp(offerState.expiration);
     }
 
-    if (!(await promptIfEnabled())) {
-      throw new Error(t`Biometric authentication failed or was cancelled`);
+    const auth = await authenticate();
+    if (!auth) {
+      throw new Error(t`Authentication failed or was cancelled`);
     }
 
     const offeredTokens = offerState.offered.tokens.map((token) => ({
@@ -122,6 +123,7 @@ export function useOfferProcessor({
             : null,
           expires_at_second: expiresAtSecond,
           fee,
+          password: auth.password,
         });
 
         // The offer can't be filled until the transaction that locks its funds is confirmed.
@@ -172,6 +174,7 @@ export function useOfferProcessor({
             expires_at_second: expiresAtSecond,
             pre_split_fee,
             pre_split_fee_per_cost,
+            password: auth.password,
           });
           if (!isCancelled.current) {
             newOffers.push(createdOffer(data));
@@ -214,6 +217,7 @@ export function useOfferProcessor({
           expires_at_second: expiresAtSecond,
           pre_split_fee,
           pre_split_fee_per_cost,
+          password: auth.password,
         });
         if (!isCancelled.current) {
           setCreatedOffers([createdOffer(data)]);
@@ -234,7 +238,7 @@ export function useOfferProcessor({
     splitNftOffers,
     preSplitFee,
     walletState.sync.unit.precision,
-    promptIfEnabled,
+    authenticate,
     onProcessingEnd,
     onProgress,
   ]);

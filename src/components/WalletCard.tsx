@@ -21,8 +21,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useBiometric } from '@/hooks/useBiometric';
 import { useErrors } from '@/hooks/useErrors';
+import { usePassword } from '@/hooks/usePassword';
 import { clearOwnedHandleRefreshTimes } from '@/lib/addressHandles';
 import {
   DatabaseMigration,
@@ -79,7 +79,12 @@ export function WalletCard({
   const navigate = useNavigate();
   const { addError } = useErrors();
   const { setWallet } = useWallet();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
+  // A successful prompt changes `authenticate`, which mustn't fetch the secrets again.
+  const authenticateRef = useRef(authenticate);
+  useEffect(() => {
+    authenticateRef.current = authenticate;
+  }, [authenticate]);
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteKeys, setDeleteKeys] = useState(true);
@@ -101,10 +106,12 @@ export function WalletCard({
     if (deleting) return;
     setDeleting(true);
     try {
-      if (!(await promptIfEnabled())) return;
+      const auth = await authenticate(info.fingerprint);
+      if (!auth) return;
       await commands.deleteWallet({
         fingerprint: info.fingerprint,
         delete_keys: deleteKeys,
+        password: auth.password,
       });
       setWallets(
         wallets.filter((wallet) => wallet.fingerprint !== info.fingerprint),
@@ -214,18 +221,37 @@ export function WalletCard({
   };
 
   useEffect(() => {
+    let cancelled = false;
+
     (async () => {
-      if (!isDetailsOpen || !(await promptIfEnabled())) {
+      if (!isDetailsOpen) {
         setSecrets(null);
         return;
       }
 
+      const auth = await authenticateRef.current(info.fingerprint);
+      if (cancelled) return;
+      if (!auth) {
+        setSecrets(null);
+        setIsDetailsOpen(false);
+        return;
+      }
+
       commands
-        .getSecretKey({ fingerprint: info.fingerprint })
-        .then((data) => data.secrets !== null && setSecrets(data.secrets))
+        .getSecretKey({
+          fingerprint: info.fingerprint,
+          password: auth.password,
+        })
+        .then((data) => {
+          if (!cancelled && data.secrets !== null) setSecrets(data.secrets);
+        })
         .catch(addError);
     })();
-  }, [isDetailsOpen, info.fingerprint, addError, promptIfEnabled]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDetailsOpen, info.fingerprint, addError]);
 
   const values = useSortable({
     id: draggable ? info.fingerprint : 'not-draggable',

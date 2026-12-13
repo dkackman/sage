@@ -11,6 +11,8 @@ pub struct KeyInfo {
     pub public_key: String,
     /// Whether the keychain holds the secret key, rather than only the public key
     pub has_secrets: bool,
+    /// Whether the secret key is encrypted with a password, which signing and revealing it need
+    pub has_password: bool,
 }
 
 /// The kind of a key in the keychain

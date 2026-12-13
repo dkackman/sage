@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use sage::{Error as SageError, MakeOfferRoyalties};
 use sage_api::{
     Amount, ErrorKind, GetNft, GetOption, GetToken, MakeOffer, MakeOfferResponse, OfferAmount,
+    Password,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -366,7 +367,7 @@ fn offer_amounts(legs: &[ValidatedLeg]) -> Vec<OfferAmount> {
 }
 
 impl ValidatedOffer {
-    fn to_request(&self) -> MakeOffer {
+    fn to_request(&self, password: Option<&Password>) -> MakeOffer {
         MakeOffer {
             requested_assets: offer_amounts(&self.requested),
             offered_assets: offer_amounts(&self.offered),
@@ -381,6 +382,7 @@ impl ValidatedOffer {
             // A fixed fee, so the approval shows exactly what the split may cost.
             pre_split_fee: self.pre_split_fee.map(Amount::Number),
             pre_split_fee_per_cost: None,
+            password: password.cloned(),
         }
     }
 }
@@ -407,7 +409,7 @@ async fn offer_royalties(
         .app_state
         .read()
         .await
-        .make_offer_royalties(offer.to_request())
+        .make_offer_royalties(offer.to_request(None))
         .await
         .map_err(|err| make_offer_error("wallet.createOffer", err))
 }
@@ -422,7 +424,7 @@ fn make_offer_error(method: &str, err: SageError) -> BridgeMethodHandleError {
         err if matches!(err.kind(), ErrorKind::Api | ErrorKind::NotFound) => {
             BridgeMethodHandleError::invalid_request(format!("{method}: {err}"))
         }
-        err => BridgeMethodHandleError::internal_error(format!("{method} failed: {err}")),
+        err => BridgeMethodHandleError::wallet_error(method, &err),
     }
 }
 
@@ -689,7 +691,7 @@ impl BridgeMethod for WalletCreateOffer {
             .app_state
             .read()
             .await
-            .make_offer_with_royalties(offer.to_request(), &royalties)
+            .make_offer_with_royalties(offer.to_request(tools.password), &royalties)
             .await
             .map_err(|err| make_offer_error(self.name(), err))?;
 
@@ -752,7 +754,7 @@ mod tests {
             "expiresAtSecond": 1_900_000_000
         }))
         .expect("valid params")
-        .to_request();
+        .to_request(None);
 
         assert!(request.auto_import);
         assert!(request.coin_ids.is_none());
@@ -787,7 +789,7 @@ mod tests {
             "preSplitFee": "25"
         }))
         .expect("valid params")
-        .to_request();
+        .to_request(None);
         assert!(matches!(request.pre_split_fee, Some(Amount::Number(25))));
         assert!(request.pre_split_fee_per_cost.is_none());
 
@@ -798,7 +800,7 @@ mod tests {
             "preSplitFee": 0
         }))
         .expect("valid params")
-        .to_request();
+        .to_request(None);
         assert!(matches!(request.pre_split_fee, Some(Amount::Number(0))));
 
         let request = validate(json!({
@@ -806,7 +808,7 @@ mod tests {
             "requestAssets": []
         }))
         .expect("valid params")
-        .to_request();
+        .to_request(None);
         assert!(request.pre_split_fee.is_none());
         assert!(request.pre_split_fee_per_cost.is_none());
 
@@ -1266,7 +1268,7 @@ mod tests {
 
         assert_eq!(offer.offered[0].asset_id.as_deref(), Some(CAT_ID));
         assert_eq!(
-            offer.to_request().offered_assets[0].asset_id.as_deref(),
+            offer.to_request(None).offered_assets[0].asset_id.as_deref(),
             Some(CAT_ID)
         );
     }

@@ -51,6 +51,11 @@ vi.mock('@/contexts/SafeAreaContext', () => ({
   useInsets: () => ({ top: 0, bottom: 0 }),
 }));
 vi.mock('@/state', () => ({ logoutAndUpdateState, fetchState }));
+vi.mock('@/hooks/usePassword', () => ({
+  usePassword: () => ({
+    authenticate: () => Promise.resolve({ password: null }),
+  }),
+}));
 vi.mock('@/components/EmojiPicker', () => ({ EmojiPicker: () => null }));
 vi.mock('@/components/Header', () => ({ default: () => null }));
 vi.mock('@/components/PasteInput', () => ({ PasteInput: () => null }));

@@ -7,7 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { t } from '@lingui/core/macro';
 import { createContext, ReactNode, useCallback, useState } from 'react';
+import { toast } from 'react-toastify';
 import { ErrorKind, RecipientError } from '../bindings';
 
 export interface CustomError {
@@ -36,6 +38,11 @@ export function ErrorProvider({ children }: { children: ReactNode }) {
     }
     // The user chose not to continue, so there's nothing to report.
     if (error.kind === 'cancelled') {
+      return;
+    }
+    // A mistyped password is expected, and only needs a nudge to try again.
+    if (error.kind === 'password') {
+      toast.error(t`Incorrect password`);
       return;
     }
     setErrors((prevErrors) => [...prevErrors, error]);
@@ -94,6 +101,10 @@ export default function ErrorDialog({ error, setError }: ErrorDialogProps) {
 
     case 'nfc':
       kind = 'NFC';
+      break;
+
+    case 'password':
+      kind = 'Password';
       break;
 
     case 'database_migration':

@@ -3,6 +3,7 @@ mod fees;
 mod keys;
 mod locking;
 mod partial_offers;
+mod passwords;
 mod recipients;
 mod rpc_server;
 mod spend_lock;
@@ -359,6 +360,7 @@ async fn test_send_xch() -> Result<()> {
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
 
@@ -407,6 +409,7 @@ async fn test_summary_fee_includes_undeclared_fee() -> Result<()> {
             coin_ids: None,
             fee_per_cost: None,
             deduct_fee: false,
+            password: None,
         })
         .await?;
 
@@ -504,6 +507,7 @@ async fn test_taken_offer_declares_its_fee() -> Result<()> {
             coin_ids: None,
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?
         .offer;
@@ -518,6 +522,7 @@ async fn test_taken_offer_declares_its_fee() -> Result<()> {
             fee: Amount::u64(20),
             auto_submit: false,
             fee_per_cost: None,
+            password: None,
         })
         .await?
         .summary;
@@ -559,6 +564,7 @@ async fn test_offer_with_a_past_expiration_is_refused() -> Result<()> {
         coin_ids: None,
         pre_split_fee: None,
         pre_split_fee_per_cost: None,
+        password: None,
     };
 
     for expires_at_second in [0, now - 1, now] {
@@ -621,6 +627,7 @@ async fn test_offer_not_completed_by_another_offer_of_the_same_coin() -> Result<
             coin_ids: Some(vec![coin_id.to_string()]),
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await
     };
@@ -681,6 +688,7 @@ async fn reused_cat_offers(
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -693,6 +701,7 @@ async fn reused_cat_offers(
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -738,6 +747,7 @@ async fn reused_cat_offers(
             coin_ids: Some(vec![cat_coin_id.to_string(), xch_coin_id.to_string()]),
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await
     };
@@ -772,6 +782,7 @@ async fn assert_only_second_offer_completed(
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
 
@@ -946,6 +957,7 @@ async fn test_send_xch_with_coin_ids() -> Result<()> {
         coin_ids: Some(coin_ids),
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     };
 
     let own = app.get_sync_status(GetSyncStatus {}).await?.receive_address;
@@ -1000,6 +1012,7 @@ async fn test_send_xch_with_coin_ids() -> Result<()> {
         expires_at_second: None,
         auto_import: true,
         coin_ids: Some(vec![locked.coin_id().to_string()]),
+        password: None,
     })
     .await?;
 
@@ -1041,6 +1054,7 @@ async fn test_pre_split_offer() -> Result<()> {
             coin_ids: None,
             pre_split_fee: Some(Amount::u64(10)),
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?;
 
@@ -1066,6 +1080,7 @@ async fn test_pre_split_offer() -> Result<()> {
             auto_submit: false,
             coin_ids: None,
             fee_per_cost: None,
+            password: None,
         })
         .await
         .expect_err("a pending offer can't be cancelled on-chain");
@@ -1128,6 +1143,7 @@ async fn test_pre_split_cat_offer() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -1158,6 +1174,7 @@ async fn test_pre_split_cat_offer() -> Result<()> {
             coin_ids: None,
             pre_split_fee: Some(Amount::u64(10)),
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?;
 
@@ -1697,6 +1714,7 @@ async fn mint_mutable_nft_named(app: &mut TestApp, display_name: &str) -> Result
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -1749,6 +1767,7 @@ async fn mint_mutable_nft_named(app: &mut TestApp, display_name: &str) -> Result
         auto_submit: true,
         partial: false,
         aggregated_signature: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -1787,6 +1806,7 @@ async fn test_mutable_nft() -> Result<()> {
             kind: NftUriKind::Data,
             auto_submit: false,
             fee_per_cost: None,
+            password: None,
         })
         .await
         .expect_err("adding a URI to a mutable NFT must fail");
@@ -1811,6 +1831,7 @@ async fn test_mutable_nft() -> Result<()> {
             selected_coin_ids: vec![],
             auto_submit: false,
             fee_per_cost: None,
+            password: None,
         })
         .await
         .expect_err("adding a URI to a mutable NFT must fail");
@@ -1843,6 +1864,7 @@ async fn test_mutable_nft() -> Result<()> {
             expires_at_second: None,
             auto_import: true,
             coin_ids: None,
+            password: None,
         })
         .await?
         .offer;
@@ -1877,6 +1899,7 @@ async fn test_mutable_nft() -> Result<()> {
             expires_at_second: None,
             auto_import: false,
             coin_ids: None,
+            password: None,
         })
         .await?
         .offer;
@@ -1917,13 +1940,13 @@ async fn test_mutable_nft() -> Result<()> {
 /// offer is only made with the royalties it was approved with.
 #[tokio::test]
 async fn test_make_offer_royalties_match_the_offer() -> Result<()> {
-    check_make_offer_royalties(None).await
+    Box::pin(check_make_offer_royalties(None)).await
 }
 
 /// As [`test_make_offer_royalties_match_the_offer`], for an offer which splits its coins first.
 #[tokio::test]
 async fn test_make_offer_royalties_match_the_pre_split_offer() -> Result<()> {
-    check_make_offer_royalties(Some(Amount::u64(0))).await
+    Box::pin(check_make_offer_royalties(Some(Amount::u64(0)))).await
 }
 
 async fn check_make_offer_royalties(pre_split_fee: Option<Amount>) -> Result<()> {
@@ -1941,6 +1964,7 @@ async fn check_make_offer_royalties(pre_split_fee: Option<Amount>) -> Result<()>
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -1972,6 +1996,7 @@ async fn check_make_offer_royalties(pre_split_fee: Option<Amount>) -> Result<()>
             fee: Amount::u64(0),
             auto_submit: true,
             fee_per_cost: None,
+            password: None,
         })
         .await?;
         app.wait_for_coins().await;
@@ -2020,6 +2045,7 @@ async fn check_make_offer_royalties(pre_split_fee: Option<Amount>) -> Result<()>
         coin_ids: None,
         pre_split_fee,
         pre_split_fee_per_cost: None,
+        password: None,
     };
 
     let royalties = app
@@ -2140,6 +2166,7 @@ async fn test_requested_mutable_nft() -> Result<()> {
             expires_at_second: None,
             auto_import: false,
             coin_ids: None,
+            password: None,
         })
         .await?
         .offer;
@@ -2258,6 +2285,7 @@ async fn test_nft_metadata_updater_of_unspent_singleton() -> Result<()> {
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -2291,6 +2319,7 @@ async fn test_token_endpoints_ignore_other_assets() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;

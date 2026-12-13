@@ -59,11 +59,13 @@ export async function handleSignCoinSpends(
   params: Params<'chip0002_signCoinSpends'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
   const data = await commands.signCoinSpends({
+    password: auth.password,
     coin_spends: params.coinSpends.map((coinSpend) => {
       return {
         coin: {
@@ -86,11 +88,15 @@ export async function handleSignMessage(
   params: Params<'chip0002_signMessage'>,
   context: HandlerContext,
 ) {
-  if (!(await context.promptIfEnabled())) {
+  const auth = await context.authenticate();
+  if (!auth) {
     throw new Error('Authentication failed');
   }
 
-  const data = await commands.signMessageWithPublicKey(params);
+  const data = await commands.signMessageWithPublicKey({
+    ...params,
+    password: auth.password,
+  });
 
   return data.signature;
 }

@@ -20,15 +20,16 @@ use chia_wallet_sdk::{
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha20Rng;
 use sage_api::{
-    AddKey, AddKeyResponse, AddWatchAddresses, AddWatchAddressesResponse, DeleteDatabase,
-    DeleteDatabaseResponse, DeleteKey, DeleteKeyResponse, DeleteWallet, DeleteWalletResponse,
-    GenerateMnemonic, GenerateMnemonicResponse, GetKey, GetKeyResponse, GetKeys, GetKeysResponse,
-    GetSecretKey, GetSecretKeyResponse, GetWallet, GetWalletAddress, GetWalletAddressResponse,
-    GetWalletResponse, GetWallets, GetWalletsResponse, ImportWallet, ImportWalletResponse,
-    ImportWatchWallet, ImportWatchWalletResponse, KeyInfo, KeyKind, Login, LoginResponse, Logout,
-    LogoutResponse, RemoveWatchAddresses, RemoveWatchAddressesResponse, RenameWallet,
-    RenameWalletResponse, Resync, ResyncResponse, SecretKeyInfo, SetWalletEmoji,
-    SetWalletEmojiResponse, WalletInfo, WalletKind as ApiWalletKind,
+    AddKey, AddKeyResponse, AddWatchAddresses, AddWatchAddressesResponse, ChangePassword,
+    ChangePasswordResponse, DeleteDatabase, DeleteDatabaseResponse, DeleteKey, DeleteKeyResponse,
+    DeleteWallet, DeleteWalletResponse, GenerateMnemonic, GenerateMnemonicResponse, GetKey,
+    GetKeyResponse, GetKeys, GetKeysResponse, GetSecretKey, GetSecretKeyResponse, GetWallet,
+    GetWalletAddress, GetWalletAddressResponse, GetWalletResponse, GetWallets, GetWalletsResponse,
+    ImportWallet, ImportWalletResponse, ImportWatchWallet, ImportWatchWalletResponse, KeyInfo,
+    KeyKind, Login, LoginResponse, Logout, LogoutResponse, Password, RemoveWatchAddresses,
+    RemoveWatchAddressesResponse, RenameWallet, RenameWalletResponse, Resync, ResyncResponse,
+    SecretKeyInfo, SetWalletEmoji, SetWalletEmojiResponse, WalletInfo, WalletKind as ApiWalletKind,
+    password_bytes,
 };
 use sage_config::{Wallet, WalletKind as ConfigWalletKind};
 use sage_database::{Database, Derivation};
@@ -316,6 +317,12 @@ impl Sage {
             .retain(|wallet| wallet.fingerprint != req.fingerprint);
 
         let remove_key = req.delete_keys && owns_key && !self.is_key_used(req.fingerprint);
+        if remove_key
+            && let Err(error) = self.check_password(req.fingerprint, req.password.as_ref())
+        {
+            self.wallet_config = original;
+            return Err(error);
+        }
         if let Err(error) =
             self.persist_wallet_deletion(req.fingerprint, remove_key, &original, &path)
         {
@@ -378,7 +385,9 @@ impl Sage {
     }
 
     pub fn get_secret_key(&self, req: GetSecretKey) -> Result<GetSecretKeyResponse> {
-        let (mnemonic, Some(secret_key)) = self.keychain.extract_secrets(req.fingerprint, b"")?
+        let (mnemonic, Some(secret_key)) = self
+            .keychain
+            .extract_secrets(req.fingerprint, password_bytes(req.password.as_ref()))?
         else {
             return Ok(GetSecretKeyResponse { secrets: None });
         };
@@ -389,6 +398,27 @@ impl Sage {
                 secret_key: hex::encode(secret_key.to_bytes()),
             }),
         })
+    }
+
+    pub fn change_password(&mut self, req: ChangePassword) -> Result<ChangePasswordResponse> {
+        let change = self.keychain.change_password(
+            req.fingerprint,
+            req.old_password.as_bytes(),
+            req.new_password.as_bytes(),
+        )?;
+        self.save_password_change(change)?;
+
+        Ok(ChangePasswordResponse {})
+    }
+
+    /// Checks the password of a key that has one, before it's removed.
+    fn check_password(&self, fingerprint: u32, password: Option<&Password>) -> Result<()> {
+        if self.keychain.is_password_protected(fingerprint) {
+            self.keychain
+                .extract_secrets(fingerprint, password_bytes(password))?;
+        }
+
+        Ok(())
     }
 
     pub fn get_wallets(&self, _req: GetWallets) -> Result<GetWalletsResponse> {
@@ -434,6 +464,7 @@ impl Sage {
             kind: KeyKind::Bls,
             public_key: hex::encode(master_pk.to_bytes()),
             has_secrets: self.keychain.has_secret_key(fingerprint),
+            has_password: self.keychain.is_password_protected(fingerprint),
         }))
     }
 
@@ -652,6 +683,8 @@ impl Sage {
             Some(existing_pk) if existing_pk != *master_pk => {
                 return Err(Error::KeyConflict(fingerprint));
             }
+            // Its secrets can't be read without the password, so it can't be upgraded here.
+            Some(_) if self.keychain.is_password_protected(fingerprint) => return Ok(false),
             Some(_) => {
                 let (existing_mnemonic, existing_sk) =
                     self.keychain.extract_secrets(fingerprint, b"")?;
@@ -722,6 +755,8 @@ impl Sage {
         if self.is_key_used(req.fingerprint) {
             return Err(Error::KeyInUse(req.fingerprint));
         }
+
+        self.check_password(req.fingerprint, req.password.as_ref())?;
 
         if !self.keychain.remove(req.fingerprint) {
             return Err(Error::UnknownFingerprint);

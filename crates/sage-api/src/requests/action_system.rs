@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Amount, HandleConfirmation, NftUriKind, TransactionResponse};
+use crate::{Amount, HandleConfirmation, NftUriKind, Password, TransactionResponse};
 
 #[cfg_attr(
     feature = "openapi",
@@ -33,6 +33,10 @@ pub struct CreateTransaction {
     /// confirmed here before it can be used.
     #[serde(default)]
     pub confirmed_handles: Vec<HandleConfirmation>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

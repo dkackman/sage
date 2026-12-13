@@ -10,8 +10,8 @@ use sage_api::{
     AddNftUri, AssignNftsToDid, AutoCombineCat, AutoCombineCatResponse, AutoCombineXch,
     AutoCombineXchResponse, BulkMintNfts, BulkMintNftsResponse, BulkSendCat, BulkSendXch,
     CancelOptions, ClaimClawback, Combine, CreateDid, ExerciseOptions, FinalizeClawback, IssueCat,
-    MintOption, MintOptionResponse, MultiSend, NftUriKind, NormalizeDids, OptionAsset, SendCat,
-    SendXch, SignCoinSpends, SignCoinSpendsResponse, Split, SubmitTransaction,
+    MintOption, MintOptionResponse, MultiSend, NftUriKind, NormalizeDids, OptionAsset, Password,
+    SendCat, SendXch, SignCoinSpends, SignCoinSpendsResponse, Split, SubmitTransaction,
     SubmitTransactionResponse, TransactionResponse, TransferDids, TransferNfts, TransferOptions,
     ViewCoinSpends, ViewCoinSpendsResponse,
 };
@@ -57,8 +57,14 @@ impl Sage {
                 )
                 .await?
         });
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn bulk_send_xch(&self, req: BulkSendXch) -> Result<TransactionResponse> {
@@ -82,8 +88,14 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .send_xch(amounts.clone(), fee, memos.clone(), None)
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn combine(&self, req: Combine) -> Result<TransactionResponse> {
@@ -95,7 +107,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .combine(coin_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn auto_combine_xch(&self, req: AutoCombineXch) -> Result<AutoCombineXchResponse> {
@@ -127,7 +140,9 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .combine(coins.iter().map(Coin::coin_id).collect(), fee)
             .await?);
-        let response = self.transact(coin_spends, req.auto_submit, &spends).await?;
+        let response = self
+            .transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await?;
 
         Ok(AutoCombineXchResponse {
             coin_ids,
@@ -145,7 +160,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .split(coin_ids.clone(), req.output_count as usize, fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn auto_combine_cat(&self, req: AutoCombineCat) -> Result<AutoCombineCatResponse> {
@@ -178,7 +194,9 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .combine(cats.iter().map(|row| row.coin.coin_id()).collect(), fee)
             .await?);
-        let response = self.transact(coin_spends, req.auto_submit, &spends).await?;
+        let response = self
+            .transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await?;
 
         Ok(AutoCombineCatResponse {
             coin_ids,
@@ -220,7 +238,8 @@ impl Sage {
         .await?;
         tx.commit().await?;
 
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn send_cat(&self, req: SendCat) -> Result<TransactionResponse> {
@@ -247,8 +266,14 @@ impl Sage {
                 selected_coin_ids.clone(),
             )
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn bulk_send_cat(&self, req: BulkSendCat) -> Result<TransactionResponse> {
@@ -280,8 +305,14 @@ impl Sage {
                 None,
             )
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn multi_send(&self, req: MultiSend) -> Result<TransactionResponse> {
@@ -322,8 +353,14 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .multi_send(payments.clone(), fee)
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn create_did(&self, req: CreateDid) -> Result<TransactionResponse> {
@@ -354,6 +391,7 @@ impl Sage {
         self.transact_with(
             coin_spends,
             req.auto_submit,
+            req.password.as_ref(),
             ConfirmationInfo::default(),
             &spends,
         )
@@ -394,7 +432,13 @@ impl Sage {
         }
 
         let response = self
-            .transact_with(coin_spends, req.auto_submit, info, &spends)
+            .transact_with(
+                coin_spends,
+                req.auto_submit,
+                req.password.as_ref(),
+                info,
+                &spends,
+            )
             .await?;
 
         Ok(BulkMintNftsResponse {
@@ -421,8 +465,14 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .transfer_nfts(nft_ids.clone(), puzzle_hash, fee, req.clawback)
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn add_nft_uri(&self, req: AddNftUri) -> Result<TransactionResponse> {
@@ -449,7 +499,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .add_nft_uri(nft_id, fee, uri.clone())
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn assign_nfts_to_did(&self, req: AssignNftsToDid) -> Result<TransactionResponse> {
@@ -466,7 +517,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .assign_nfts(nft_ids.clone(), did_id, fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn transfer_dids(&self, req: TransferDids) -> Result<TransactionResponse> {
@@ -486,8 +538,14 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .transfer_dids(did_ids.clone(), puzzle_hash, fee, req.clawback)
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn normalize_dids(&self, req: NormalizeDids) -> Result<TransactionResponse> {
@@ -503,7 +561,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .normalize_dids(did_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn mint_option(&self, req: MintOption) -> Result<MintOptionResponse> {
@@ -543,7 +602,9 @@ impl Sage {
                 .await?
         });
 
-        let response = self.transact(coin_spends, req.auto_submit, &spends).await?;
+        let response = self
+            .transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await?;
 
         Ok(MintOptionResponse {
             option_id: Address::new(option.info.launcher_id, "option".to_string()).encode()?,
@@ -602,8 +663,14 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .transfer_options(option_ids.clone(), puzzle_hash, fee, req.clawback)
             .await?);
-        self.transact_with(coin_spends, req.auto_submit, info, &spends)
-            .await
+        self.transact_with(
+            coin_spends,
+            req.auto_submit,
+            req.password.as_ref(),
+            info,
+            &spends,
+        )
+        .await
     }
 
     pub async fn exercise_options(&self, req: ExerciseOptions) -> Result<TransactionResponse> {
@@ -619,7 +686,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .exercise_options(option_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn cancel_options(&self, req: CancelOptions) -> Result<TransactionResponse> {
@@ -635,7 +703,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .cancel_options(option_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn finalize_clawback(&self, req: FinalizeClawback) -> Result<TransactionResponse> {
@@ -647,7 +716,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .finalize_clawback(coin_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn claim_clawback(&self, req: ClaimClawback) -> Result<TransactionResponse> {
@@ -659,7 +729,8 @@ impl Sage {
         let coin_spends = build_with_fee!(self, fee, req.fee_per_cost, |fee| wallet
             .claim_clawback(coin_ids.clone(), fee)
             .await?);
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn sign_coin_spends(&self, req: SignCoinSpends) -> Result<SignCoinSpendsResponse> {
@@ -668,7 +739,9 @@ impl Sage {
             .into_iter()
             .map(rust_spend)
             .collect::<Result<Vec<_>>>()?;
-        let mut spend_bundle = self.sign(coin_spends, req.partial).await?;
+        let mut spend_bundle = self
+            .sign(coin_spends, req.partial, req.password.as_ref())
+            .await?;
 
         if let Some(signature) = req.aggregated_signature {
             let existing = parse_signature(signature)?;
@@ -727,11 +800,13 @@ impl Sage {
         &self,
         coin_spends: Vec<CoinSpend>,
         auto_submit: bool,
+        password: Option<&Password>,
         spends: &SpendGuard<'_>,
     ) -> Result<TransactionResponse> {
         self.transact_with(
             coin_spends,
             auto_submit,
+            password,
             ConfirmationInfo::default(),
             spends,
         )
@@ -742,6 +817,7 @@ impl Sage {
         &self,
         coin_spends: Vec<CoinSpend>,
         auto_submit: bool,
+        password: Option<&Password>,
         mut info: ConfirmationInfo,
         spends: &SpendGuard<'_>,
     ) -> Result<TransactionResponse> {
@@ -750,7 +826,7 @@ impl Sage {
         if auto_submit {
             // The handles were resolved while the transaction was created, so there is
             // nothing to check again.
-            let spend_bundle = self.sign(coin_spends.clone(), false).await?;
+            let spend_bundle = self.sign(coin_spends.clone(), false, password).await?;
             self.submit_unchecked(spend_bundle, spends).await?;
             self.record_handle_sends(&handle_sends).await;
         } else {

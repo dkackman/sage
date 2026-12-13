@@ -34,7 +34,7 @@ const CAT_RECORDS = [
 ];
 
 const context = {
-  promptIfEnabled: () => Promise.resolve(true),
+  authenticate: () => Promise.resolve({ password: null }),
   isReadOnly: true,
 };
 

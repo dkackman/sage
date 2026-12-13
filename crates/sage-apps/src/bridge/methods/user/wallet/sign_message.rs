@@ -25,6 +25,7 @@ impl From<WalletSignMessageParams> for SignMessageWithPublicKey {
         Self {
             message: params.message,
             public_key: params.public_key,
+            password: None,
         }
     }
 }
@@ -79,15 +80,17 @@ impl BridgeMethod for WalletSignMessage {
         request: &RustBridgeRequest,
     ) -> BridgeHandleResult {
         let params: WalletSignMessageParams = parse_required_params(self, request)?;
+        let request = SignMessageWithPublicKey {
+            password: tools.password.cloned(),
+            ..params.into()
+        };
         let response = tools
             .app_state
             .read()
             .await
-            .sign_message_with_public_key(params.into())
+            .sign_message_with_public_key(request)
             .await
-            .map_err(|err| {
-                BridgeMethodHandleError::internal_error(format!("{} failed: {err}", self.name()))
-            })?;
+            .map_err(|err| BridgeMethodHandleError::wallet_error(self.name(), &err))?;
 
         Ok(Box::new(WalletSignMessageResult::from(response)))
     }

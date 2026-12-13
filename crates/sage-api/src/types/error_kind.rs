@@ -8,6 +8,8 @@ pub enum ErrorKind {
     Api,
     NotFound,
     Unauthorized,
+    /// The wallet's password was missing or wrong.
+    Password,
     Internal,
     DatabaseMigration,
     /// The database shared by the wallets on a network, which holds the address book and handle

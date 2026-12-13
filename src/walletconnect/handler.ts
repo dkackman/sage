@@ -37,9 +37,11 @@ import {
 import { WalletConnectError } from './errors';
 import { notifyOffersChanged } from '@/lib/offerChanges';
 import { t } from '@lingui/core/macro';
+import type { Authorization } from '@/contexts/PasswordContext';
 
 export interface HandlerContext {
-  promptIfEnabled: () => Promise<boolean>;
+  /** Asks for the wallet's password, or the biometric prompt. Null if the user cancelled. */
+  authenticate: () => Promise<Authorization | null>;
   /** True when the active wallet has no signing keys (cold/watch-only). */
   isReadOnly: boolean;
 }

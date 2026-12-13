@@ -27,6 +27,7 @@ fn send(address: String, amount: u64, fee: u64, fee_per_cost: Option<f64>) -> Se
         clawback: None,
         auto_submit: false,
         coin_ids: None,
+        password: None,
     }
 }
 
@@ -227,6 +228,7 @@ async fn make_offer(app: &mut TestApp, maker_fee: u64) -> Result<String> {
             coin_ids: None,
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?
         .offer)
@@ -255,6 +257,7 @@ async fn taking_an_offer_counts_the_maker_fee() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: false,
         fee_per_cost: Some(5.0),
+        password: None,
     };
 
     let summary = app.take_offer(take(generous)).await?.summary;
@@ -304,6 +307,7 @@ async fn create_transaction_adds_a_fee_action() -> Result<()> {
             selected_coin_ids: vec![],
             auto_submit: false,
             fee_per_cost: Some(5.0),
+            password: None,
         }
     };
 
@@ -341,6 +345,7 @@ async fn issued_cat_is_recorded_from_the_priced_transaction() -> Result<()> {
             fee: Amount::u64(0),
             fee_per_cost: Some(5.0),
             auto_submit: true,
+            password: None,
         })
         .await?;
     assert_priced(&app, &response.summary, &response.coin_spends).await?;
@@ -373,6 +378,7 @@ async fn pre_split_transaction_is_priced() -> Result<()> {
             coin_ids: None,
             pre_split_fee: Some(Amount::u64(0)),
             pre_split_fee_per_cost: Some(5.0),
+            password: None,
         })
         .await?;
     assert!(response.pre_split_transaction_id.is_some());
@@ -490,6 +496,7 @@ async fn option_locks_up_the_whole_balance_minus_the_fee() -> Result<()> {
             fee_per_cost: Some(5.0),
             deduct_fee: true,
             auto_submit: true,
+            password: None,
         })
         .await?;
     assert_priced(&app, &response.summary, &response.coin_spends).await?;
@@ -530,6 +537,7 @@ async fn fee_is_only_deducted_from_an_xch_underlying() -> Result<()> {
         fee: Amount::u64(0),
         fee_per_cost: None,
         auto_submit: true,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -557,6 +565,7 @@ async fn fee_is_only_deducted_from_an_xch_underlying() -> Result<()> {
             fee_per_cost: Some(5.0),
             deduct_fee: true,
             auto_submit: false,
+            password: None,
         })
         .await
         .expect_err("the fee can't be deducted from a CAT");

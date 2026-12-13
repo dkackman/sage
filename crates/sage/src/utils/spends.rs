@@ -1,4 +1,5 @@
 use chia_wallet_sdk::prelude::*;
+use sage_api::Password;
 use sage_wallet::{SpendGuard, SyncCommand, Transaction, insert_transaction, is_fully_signed};
 
 use crate::{Error, Result, Sage};
@@ -8,10 +9,11 @@ impl Sage {
         &self,
         coin_spends: Vec<CoinSpend>,
         partial: bool,
+        password: Option<&Password>,
     ) -> Result<SpendBundle> {
         let wallet = self.wallet()?;
 
-        let master_sk = self.master_secret_key(&wallet)?;
+        let master_sk = self.master_secret_key(&wallet, password)?;
 
         let spend_bundle = wallet
             .sign_transaction(

@@ -1,7 +1,8 @@
 use async_trait::async_trait;
 use sage_api::{
-    Amount, Asset, AssetKind, CoinJson, CoinSpendJson, SignCoinSpends, SignCoinSpendsResponse,
-    TransactionInput, TransactionOutput, TransactionSummary, ViewCoinSpends,
+    Amount, Asset, AssetKind, CoinJson, CoinSpendJson, Password, SignCoinSpends,
+    SignCoinSpendsResponse, TransactionInput, TransactionOutput, TransactionSummary,
+    ViewCoinSpends,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -86,12 +87,13 @@ pub struct WalletSignCoinSpendsParams {
 }
 
 impl WalletSignCoinSpendsParams {
-    fn into_request(self) -> SignCoinSpends {
+    fn into_request(self, password: Option<&Password>) -> SignCoinSpends {
         SignCoinSpends {
             coin_spends: self.coin_spends.into_iter().map(Into::into).collect(),
             auto_submit: false,
             partial: self.partial_sign.unwrap_or(false),
             aggregated_signature: None,
+            password: password.cloned(),
         }
     }
 
@@ -295,11 +297,9 @@ impl BridgeMethod for WalletSignCoinSpends {
             .app_state
             .read()
             .await
-            .sign_coin_spends(params.into_request())
+            .sign_coin_spends(params.into_request(tools.password))
             .await
-            .map_err(|err| {
-                BridgeMethodHandleError::internal_error(format!("{} failed: {err}", self.name()))
-            })?;
+            .map_err(|err| BridgeMethodHandleError::wallet_error(self.name(), &err))?;
 
         Ok(Box::new(WalletSignCoinSpendsResult::from(response)))
     }

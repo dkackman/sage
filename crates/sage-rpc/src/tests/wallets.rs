@@ -137,6 +137,7 @@ async fn check_open_wallet_deletion(failed_switch: bool) -> Result<()> {
         .delete_wallet(DeleteWallet {
             fingerprint,
             delete_keys: true,
+            password: None,
         })
         .await
         .expect_err("all networks must be checked before deletion");
@@ -155,6 +156,7 @@ async fn check_open_wallet_deletion(failed_switch: bool) -> Result<()> {
     app.delete_wallet(DeleteWallet {
         fingerprint,
         delete_keys: true,
+        password: None,
     })
     .await?;
 
@@ -202,6 +204,7 @@ async fn deleting_a_wallet_can_keep_its_key() -> Result<()> {
     app.delete_wallet(DeleteWallet {
         fingerprint: kept,
         delete_keys: false,
+        password: None,
     })
     .await?;
 

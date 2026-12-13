@@ -377,7 +377,8 @@ impl Error {
             },
             Self::NotLoggedIn => ErrorKind::Unauthorized,
             Self::Keychain(error) => match error {
-                KeychainError::Decrypt => ErrorKind::Unauthorized,
+                KeychainError::Decrypt => ErrorKind::Password,
+                KeychainError::NoSecretKey => ErrorKind::Api,
                 KeychainError::KeyExists
                 | KeychainError::Bincode(..)
                 | KeychainError::Encrypt

@@ -74,6 +74,9 @@ async deleteKey(req: DeleteKey) : Promise<DeleteKeyResponse> {
 async getSecretKey(req: GetSecretKey) : Promise<GetSecretKeyResponse> {
     return await TAURI_INVOKE("get_secret_key", { req });
 },
+async changePassword(req: ChangePassword) : Promise<ChangePasswordResponse> {
+    return await TAURI_INVOKE("change_password", { req });
+},
 async sendXch(req: SendXch) : Promise<TransactionResponse> {
     return await TAURI_INVOKE("send_xch", { req });
 },
@@ -632,7 +635,11 @@ kind: NftUriKind;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Add a new peer to connect to
  */
@@ -724,7 +731,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Automatically combine CAT coins
  */
@@ -754,7 +765,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response for auto-combine CAT
  */
@@ -796,7 +811,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response for auto-combine XCH
  */
@@ -850,7 +869,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response for bulk NFT minting
  */
@@ -910,7 +933,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Send XCH to multiple addresses
  */
@@ -946,7 +973,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Cancel an offer on-chain
  */
@@ -972,7 +1003,11 @@ auto_submit?: boolean;
 /**
  * Optional XCH coin IDs to pay the fee with. Each must be selectable: confirmed, unspent, and not pending or locked in an offer
  */
-coin_ids?: string[] | null }
+coin_ids?: string[] | null; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Cancel multiple offers
  */
@@ -998,7 +1033,11 @@ auto_submit?: boolean;
 /**
  * Optional XCH coin IDs to pay the fee with. Each must be selectable: confirmed, unspent, and not pending or locked in an offer
  */
-coin_ids?: string[] | null }
+coin_ids?: string[] | null; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Cancel options
  */
@@ -1020,7 +1059,31 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
+/**
+ * Change a key's password
+ */
+export type ChangePassword = { 
+/**
+ * Key fingerprint
+ */
+fingerprint: number; 
+/**
+ * The current password, or empty if the key has none
+ */
+old_password: Password; 
+/**
+ * The new password, or empty to remove it
+ */
+new_password: Password }
+/**
+ * Response after changing a key's password
+ */
+export type ChangePasswordResponse = Record<string, never>
 /**
  * Validate and check an address
  */
@@ -1058,7 +1121,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Coin structure
  */
@@ -1131,7 +1198,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Combine multiple offers
  */
@@ -1256,7 +1327,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 export type CreateInstalledRuntimeArgs = { appId: string; focus?: boolean | null }
 export type CreateTransaction = { 
 /**
@@ -1281,7 +1356,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Delete a contact from the address book
  */
@@ -1318,7 +1397,11 @@ export type DeleteKey = {
 /**
  * Key fingerprint
  */
-fingerprint: number }
+fingerprint: number; 
+/**
+ * The key's password, if it has one. Only checked when the key would be removed
+ */
+password?: Password | null }
 /**
  * Response for key removal
  */
@@ -1356,7 +1439,11 @@ fingerprint: number;
  * Whether to also remove the keys the wallet uses from the keychain, such as a BLS
  * wallet's own key. Keys that another wallet still uses are kept regardless
  */
-delete_keys?: boolean }
+delete_keys?: boolean; 
+/**
+ * The key's password, if it has one. Only checked when the key would be removed
+ */
+password?: Password | null }
 /**
  * Response for wallet deletion
  */
@@ -1382,7 +1469,11 @@ handle_error_code?: HandleErrorCode | null;
  * The recipients which couldn't be used, if that's why the request failed.
  */
 recipients?: RecipientError[] | null }
-export type ErrorKind = "wallet" | "api" | "not_found" | "unauthorized" | "internal" | "database_migration" | 
+export type ErrorKind = "wallet" | "api" | "not_found" | "unauthorized" | 
+/**
+ * The wallet's password was missing or wrong.
+ */
+"password" | "internal" | "database_migration" | 
 /**
  * The database shared by the wallets on a network, which holds the address book and handle
  * mappings, couldn't be migrated. Deleting the wallet's own database doesn't fix this.
@@ -1413,7 +1504,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Export the address book
  */
@@ -1504,7 +1599,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Generate a new mnemonic phrase for wallet creation
  */
@@ -2296,7 +2395,11 @@ export type GetSecretKey = {
 /**
  * Wallet fingerprint
  */
-fingerprint: number }
+fingerprint: number; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with secret key information
  */
@@ -2903,7 +3006,11 @@ unhardened?: boolean | null;
 /**
  * The target derivation index to increase to
  */
-index: number }
+index: number; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response after increasing the derivation index
  */
@@ -2958,7 +3065,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Public information about a key in the keychain
  */
@@ -2970,7 +3081,11 @@ public_key: string;
 /**
  * Whether the keychain holds the secret key, rather than only the public key
  */
-has_secrets: boolean }
+has_secrets: boolean; 
+/**
+ * Whether the secret key is encrypted with a password, which signing and revealing it need
+ */
+has_password: boolean }
 /**
  * The kind of a key in the keychain
  */
@@ -3101,7 +3216,11 @@ pre_split_fee?: Amount | null;
  * the least it pays. The offer's own fee is always `fee`, since an offer's cost isn't
  * known until it's taken.
  */
-pre_split_fee_per_cost?: number | null }
+pre_split_fee_per_cost?: number | null; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with created offer
  */
@@ -3156,7 +3275,11 @@ fee_per_cost?: number | null;
 /**
  * Optional specific coin IDs to use for the offer instead of auto-selecting
  */
-coin_ids?: string[] | null }
+coin_ids?: string[] | null; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with created partial offer
  */
@@ -3254,7 +3377,11 @@ deduct_fee?: boolean;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response for minting an option
  */
@@ -3419,7 +3546,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Asset amount in an offer
  */
@@ -3618,6 +3749,10 @@ price_numerator: Amount | null; price_denominator: Amount | null;
  * The fills so far, oldest first. This is only tracked for the wallet's own offers.
  */
 fills: PartialOfferFill[] }
+/**
+ * A wallet password. It's sent as a plain string, but never shown in debug output.
+ */
+export type Password = string
 export type PeerRecord = { ip_addr: string; port: number; peak_height: number; user_managed: boolean }
 export type PendingTransactionRecord = { transaction_id: string; fee: Amount; submitted_at: number | null; spent: TransactionCoinRecord[]; created: TransactionCoinRecord[] }
 /**
@@ -4021,7 +4156,11 @@ coin_ids?: string[] | null;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Send a transaction immediately
  */
@@ -4091,7 +4230,11 @@ coin_ids?: string[] | null;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Set the change address for transactions
  */
@@ -4220,7 +4363,11 @@ partial?: boolean;
  * Existing aggregated signature to add this wallet's signatures to.
  * It's returned unchanged if it already includes them.
  */
-aggregated_signature?: string | null }
+aggregated_signature?: string | null; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with signed spend bundle
  */
@@ -4240,7 +4387,11 @@ message: string;
 /**
  * Address whose key to use
  */
-address: string }
+address: string; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with signed message
  */
@@ -4264,7 +4415,11 @@ message: string;
 /**
  * Public key to use for signing
  */
-publicKey: string }
+publicKey: string; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with message signature
  */
@@ -4351,7 +4506,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 export type StartAppInstallArgs = { source: StartAppInstallSource }
 export type StartAppInstallSource = { kind: "selectSource" } | { kind: "url"; app_url: string }
 export type StartAppUpdateArgs = { mode: StartAppUpdateMode; appId: string }
@@ -4400,7 +4559,11 @@ fee_per_cost?: number | null;
 /**
  * Whether to automatically submit the transaction
  */
-auto_submit?: boolean }
+auto_submit?: boolean; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Response with accepted offer details
  */
@@ -4493,7 +4656,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Transfer NFTs to a new owner
  */
@@ -4529,7 +4696,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 /**
  * Transfer options to another address
  */
@@ -4565,7 +4736,11 @@ auto_submit?: boolean;
  * handle which resolves to a different address than the one last sent to must be
  * confirmed here before it can be used.
  */
-confirmed_handles?: HandleConfirmation[] }
+confirmed_handles?: HandleConfirmation[]; 
+/**
+ * The wallet's password, if it has one. Needed when the request signs or reveals secrets
+ */
+password?: Password | null }
 export type Unit = { ticker: string; precision: number }
 /**
  * Update a `CAT` token's metadata and visibility

@@ -12,6 +12,7 @@
   "set_wallet_emoji",
   "add_key",
   "delete_key",
+  "change_password",
   "set_discover_peers",
   "set_mempool_discovery",
   "set_target_peers",

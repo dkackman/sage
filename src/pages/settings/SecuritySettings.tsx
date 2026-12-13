@@ -1,5 +1,9 @@
 import { AddKeyDialog } from '@/components/dialogs/AddKeyDialog';
 import { KeyDetailsDialog } from '@/components/dialogs/KeyDetailsDialog';
+import {
+  PasswordDialogMode,
+  PasswordManagementDialog,
+} from '@/components/dialogs/PasswordManagementDialog';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,10 +23,20 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useBiometric } from '@/hooks/useBiometric';
 import { useErrors } from '@/hooks/useErrors';
+import { usePassword } from '@/hooks/usePassword';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { platform } from '@tauri-apps/plugin-os';
-import { EyeIcon, MoreVerticalIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import {
+  EyeIcon,
+  KeyRoundIcon,
+  LockIcon,
+  LockOpenIcon,
+  MoreVerticalIcon,
+  PlusIcon,
+  TrashIcon,
+} from 'lucide-react';
+import { toast } from 'react-toastify';
 import { useCallback, useEffect, useState } from 'react';
 import { commands, KeyInfo, WalletInfo } from '../../bindings';
 import { SettingItem, SettingsSection } from './SettingsSection';
@@ -77,7 +91,7 @@ function keyKindName(kind: KeyInfo['kind']) {
  *  only needed for lower level access, such as keys that aren't wallets. */
 function KeySettings() {
   const { addError } = useErrors();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
 
   const [keys, setKeys] = useState<KeyInfo[] | null>(null);
   // Until the wallets load, it isn't known which keys they use.
@@ -86,6 +100,10 @@ function KeySettings() {
   const [addOpen, setAddOpen] = useState(false);
   const [details, setDetails] = useState<KeyInfo | null>(null);
   const [deleting, setDeleting] = useState<KeyInfo | null>(null);
+  const [passwordChange, setPasswordChange] = useState<{
+    key: KeyInfo;
+    mode: PasswordDialogMode;
+  } | null>(null);
 
   const refresh = useCallback(() => {
     commands
@@ -116,13 +134,14 @@ function KeySettings() {
     // Set before the prompt, so the button can't be pressed again while it's open.
     setPendingDelete(true);
 
-    if (!(await promptIfEnabled())) {
+    const auth = await authenticate(deleting.fingerprint);
+    if (!auth) {
       setPendingDelete(false);
       return;
     }
 
     commands
-      .deleteKey({ fingerprint: deleting.fingerprint })
+      .deleteKey({ fingerprint: deleting.fingerprint, password: auth.password })
       .then(refresh)
       .catch(addError)
       .finally(() => {
@@ -169,6 +188,12 @@ function KeySettings() {
               }
               control={
                 <div className='flex items-center gap-2'>
+                  {key.has_password && (
+                    <div className='inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs bg-muted'>
+                      <LockIcon className='h-3 w-3' aria-hidden='true' />
+                      <Trans>Password</Trans>
+                    </div>
+                  )}
                   <div className='inline-flex items-center rounded-full px-3 py-1.5 text-xs bg-muted'>
                     {keyKindName(key.kind)}
                   </div>
@@ -193,6 +218,39 @@ function KeySettings() {
                             <Trans>Details</Trans>
                           </span>
                         </DropdownMenuItem>
+                        {key.has_secrets && (
+                          <DropdownMenuItem
+                            className='cursor-pointer'
+                            onClick={() =>
+                              setPasswordChange({
+                                key,
+                                mode: key.has_password ? 'change' : 'set',
+                              })
+                            }
+                          >
+                            <KeyRoundIcon className='mr-2 h-4 w-4' />
+                            <span>
+                              {key.has_password ? (
+                                <Trans>Change Password</Trans>
+                              ) : (
+                                <Trans>Set Password</Trans>
+                              )}
+                            </span>
+                          </DropdownMenuItem>
+                        )}
+                        {key.has_password && (
+                          <DropdownMenuItem
+                            className='cursor-pointer'
+                            onClick={() =>
+                              setPasswordChange({ key, mode: 'remove' })
+                            }
+                          >
+                            <LockOpenIcon className='mr-2 h-4 w-4' />
+                            <span>
+                              <Trans>Remove Password</Trans>
+                            </span>
+                          </DropdownMenuItem>
+                        )}
                         {wallets !== null && !wallet && (
                           <DropdownMenuItem
                             className='cursor-pointer text-red-600 focus:text-red-500'
@@ -215,6 +273,27 @@ function KeySettings() {
       </SettingsSection>
 
       <AddKeyDialog open={addOpen} setOpen={setAddOpen} onAdded={refresh} />
+
+      {passwordChange && (
+        <PasswordManagementDialog
+          open
+          mode={passwordChange.mode}
+          fingerprint={passwordChange.key.fingerprint}
+          onClose={() => setPasswordChange(null)}
+          onSuccess={() => {
+            const { mode } = passwordChange;
+            setPasswordChange(null);
+            refresh();
+            toast.success(
+              mode === 'remove'
+                ? t`Password removed`
+                : mode === 'set'
+                  ? t`Password set`
+                  : t`Password changed`,
+            );
+          }}
+        />
+      )}
 
       <KeyDetailsDialog
         keyInfo={details}

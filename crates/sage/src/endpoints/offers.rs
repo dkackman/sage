@@ -10,7 +10,7 @@ use sage_api::{
     GetNftMetadataUpdaterResponse, GetOffer, GetOfferResponse, GetOffers, GetOffersForAsset,
     GetOffersForAssetResponse, GetOffersResponse, ImportOffer, ImportOfferResponse, MakeOffer,
     MakeOfferResponse, NftRoyalty, OfferAmount, OfferAsset, OfferFindSide, OfferHandleStatus,
-    OfferKind, OfferRecord, OfferSortMode, OfferSummary, OptionAssets, TakeOffer,
+    OfferKind, OfferRecord, OfferSortMode, OfferSummary, OptionAssets, Password, TakeOffer,
     TakeOfferResponse, ViewOffer, ViewOfferResponse,
 };
 use sage_assets::fetch_uris_with_hash;
@@ -112,6 +112,7 @@ impl Sage {
             ..
         } = req;
         let pre_split_fee = req.pre_split_fee.clone();
+        let password = req.password.clone();
 
         // An offer that has already expired can't be taken, so it isn't worth signing. This is
         // checked here rather than only by callers, since time passes while the user approves.
@@ -153,7 +154,7 @@ impl Sage {
             }
         };
 
-        let master_sk = self.master_secret_key(&wallet)?;
+        let master_sk = self.master_secret_key(&wallet, password.as_ref())?;
 
         let offer = wallet
             .sign_transaction(
@@ -167,7 +168,7 @@ impl Sage {
         let encoded_offer = encode_offer(&offer)?;
 
         let pre_split_transaction_id = if let Some(coin_spends) = split_coin_spends {
-            let split = self.sign(coin_spends, false).await?;
+            let split = self.sign(coin_spends, false, password.as_ref()).await?;
             let transaction_id = split.name();
 
             // The offer has to be saved to keep the split coins from being spent on something
@@ -351,7 +352,13 @@ impl Sage {
         if is_partial_offer(&req.offer) {
             let taken = self.take_partial_offer(&wallet, &req, &spends).await?;
             return self
-                .finish_take_offer(&wallet, taken, req.auto_submit, &spends)
+                .finish_take_offer(
+                    &wallet,
+                    taken,
+                    req.auto_submit,
+                    req.password.as_ref(),
+                    &spends,
+                )
                 .await;
         }
 
@@ -388,8 +395,14 @@ impl Sage {
             .take_offer(offer.clone(), fee)
             .await?);
 
-        self.finish_take_offer(&wallet, taken, req.auto_submit, &spends)
-            .await
+        self.finish_take_offer(
+            &wallet,
+            taken,
+            req.auto_submit,
+            req.password.as_ref(),
+            &spends,
+        )
+        .await
     }
 
     /// Signs the wallet's side of a taken offer and combines it with the offer.
@@ -398,9 +411,10 @@ impl Sage {
         wallet: &Wallet,
         taken: TakenOffer,
         auto_submit: bool,
+        password: Option<&Password>,
         spends: &SpendGuard<'_>,
     ) -> Result<TakeOfferResponse> {
-        let master_sk = self.master_secret_key(wallet)?;
+        let master_sk = self.master_secret_key(wallet, password)?;
 
         let TakenOffer {
             offer,
@@ -1079,7 +1093,8 @@ impl Sage {
             )
             .await?);
 
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     pub async fn cancel_offers(&self, req: CancelOffers) -> Result<CancelOffersResponse> {
@@ -1113,7 +1128,8 @@ impl Sage {
             )
             .await?);
 
-        self.transact(coin_spends, req.auto_submit, &spends).await
+        self.transact(coin_spends, req.auto_submit, req.password.as_ref(), &spends)
+            .await
     }
 
     /// Looks up the offers to cancel: the spend bundles of the normal offers, and the coins to

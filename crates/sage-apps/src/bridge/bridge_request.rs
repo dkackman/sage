@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use sage_api::Password;
 use tauri::{AppHandle, Manager, State, Webview};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
@@ -108,6 +109,7 @@ pub(crate) async fn process_after_approval(
             &origin,
             &pending,
             args.approval_response.as_ref(),
+            args.password.as_ref(),
         )
         .await
         .into()
@@ -185,6 +187,7 @@ async fn process_shared(
                 app_handle,
                 app_state,
                 host_state: &app_handle.state::<AppsHostState>(),
+                password: None,
             },
             request,
         )
@@ -242,6 +245,7 @@ async fn execute_bridge_request(
                 app_handle,
                 app_state,
                 host_state: &app_handle.state::<AppsHostState>(),
+                password: None,
             },
             request,
         )
@@ -256,6 +260,7 @@ async fn execute_approved_bridge_request(
     origin: &BridgeOrigin,
     pending: &PendingBridgeApproval,
     response: Option<&crate::RustBridgeApprovalResponse>,
+    password: Option<&Password>,
 ) -> RustBridgeResponse {
     if let Err(err) = ensure_app_is_enabled_for_scope(app_state, &origin.app).await {
         return RustBridgeResponse::error(&pending.request.id, "app_not_enabled_for_scope", err);
@@ -289,6 +294,7 @@ async fn execute_approved_bridge_request(
                 app_handle,
                 app_state,
                 host_state: &app_handle.state::<AppsHostState>(),
+                password,
             },
             &pending.request,
             response,

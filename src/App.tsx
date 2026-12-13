@@ -22,6 +22,7 @@ import {
   SupportedLanguage,
   useLanguage,
 } from './contexts/LanguageContext';
+import { PasswordProvider } from './contexts/PasswordContext';
 import { PeerProvider } from './contexts/PeerContext';
 import { PriceProvider } from './contexts/PriceContext';
 import { SafeAreaProvider } from './contexts/SafeAreaContext';
@@ -222,18 +223,20 @@ function AppInner() {
     isLocaleInitialized && (
       <I18nProvider i18n={i18n}>
         <WalletProvider>
-          <RustThemeSync />
-          <PeerProvider>
-            <AppsProvider>
-              <WalletConnectProvider>
-                <PriceProvider>
-                  <UpdateProvider>
-                    <RouterProvider router={router} />
-                  </UpdateProvider>
-                </PriceProvider>
-              </WalletConnectProvider>
-            </AppsProvider>
-          </PeerProvider>
+          <PasswordProvider>
+            <RustThemeSync />
+            <PeerProvider>
+              <AppsProvider>
+                <WalletConnectProvider>
+                  <PriceProvider>
+                    <UpdateProvider>
+                      <RouterProvider router={router} />
+                    </UpdateProvider>
+                  </PriceProvider>
+                </WalletConnectProvider>
+              </AppsProvider>
+            </PeerProvider>
+          </PasswordProvider>
         </WalletProvider>
       </I18nProvider>
     )

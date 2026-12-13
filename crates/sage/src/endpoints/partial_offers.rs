@@ -80,6 +80,7 @@ impl Sage {
     ) -> Result<MakePartialOfferResponse> {
         let wallet = self.wallet()?;
         let spends = wallet.lock_spends().await;
+        let password = req.password.clone();
 
         let offered_asset_id = req.offered_asset.asset_id.map(parse_asset_id).transpose()?;
 
@@ -131,7 +132,9 @@ impl Sage {
 
         let partial_offer = made.partial_offer;
 
-        let spend_bundle = self.sign(made.coin_spends, false).await?;
+        let spend_bundle = self
+            .sign(made.coin_spends, false, password.as_ref())
+            .await?;
         let transaction_id = spend_bundle.name();
 
         // The terms are saved first, since they exist nowhere else: an offer coin on chain whose

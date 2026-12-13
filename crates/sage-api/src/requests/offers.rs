@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     Amount, HandleConfirmation, OfferHandleNft, OfferKind, OfferRecord, OfferRecordStatus,
-    OfferSummary, SpendBundleJson, TransactionSummary,
+    OfferSummary, Password, SpendBundleJson, TransactionSummary,
 };
 
 use super::TransactionResponse;
@@ -61,6 +61,10 @@ pub struct MakeOffer {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub pre_split_fee_per_cost: Option<f64>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Asset amount in an offer
@@ -137,6 +141,10 @@ pub struct MakePartialOffer {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub coin_ids: Option<Vec<String>>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with created partial offer
@@ -185,6 +193,10 @@ pub struct TakeOffer {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(default = false))]
     pub auto_submit: bool,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with accepted offer details
@@ -465,6 +477,10 @@ pub struct CancelOffer {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub coin_ids: Option<Vec<String>>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 pub type CancelOfferResponse = TransactionResponse;
@@ -500,6 +516,10 @@ pub struct CancelOffers {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(nullable = true))]
     pub coin_ids: Option<Vec<String>>,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 pub type CancelOffersResponse = TransactionResponse;

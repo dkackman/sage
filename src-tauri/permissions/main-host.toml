@@ -23,6 +23,7 @@ commands.allow = [
     "add_key",
     "delete_key",
     "get_secret_key",
+    "change_password",
     "get_wallet_address",
     "send_xch",
     "bulk_send_xch",

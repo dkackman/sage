@@ -6,11 +6,15 @@ use std::io::{self, BufRead, IsTerminal, Write};
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Subcommand};
 use sage_api::{
-    Amount, GetCats, GetSyncStatus, GetToken, GetWallet, HandleConfirmation, RecipientError,
-    RecipientErrorKind, SendCat, SendXch, SignCoinSpends, TransactionResponse, Unit, WalletKind,
+    Amount, GetCats, GetSyncStatus, GetToken, GetWallet, HandleConfirmation, Password,
+    RecipientError, RecipientErrorKind, SendCat, SendXch, SignCoinSpends, TransactionResponse,
+    Unit, WalletKind,
 };
 use sage_client::{Client, SageRpcError};
 use serde::{Deserialize, Serialize};
+
+/// Where `send` reads a password-protected wallet's password from.
+const PASSWORD_VAR: &str = "SAGE_WALLET_PASSWORD";
 
 #[derive(Debug, Args)]
 pub struct WalletArgs {
@@ -31,7 +35,8 @@ enum WalletCommand {
     /// The current receive address
     Address,
     /// Send XCH, or a token with --asset. Shows the transaction the wallet built and asks
-    /// before signing it
+    /// before signing it. A password-protected wallet's password is read from the
+    /// `SAGE_WALLET_PASSWORD` environment variable
     Send {
         /// The recipient's address, or an XCHandles handle written as `@handle`
         address: String,
@@ -212,6 +217,7 @@ async fn send(client: &Client, args: SendArgs, json: bool) -> Result<()> {
                 clawback: None,
                 coin_ids: None,
                 auto_submit: false,
+                password: None,
             })
             .await)?;
         (built, ticker, token.precision)
@@ -230,6 +236,7 @@ async fn send(client: &Client, args: SendArgs, json: bool) -> Result<()> {
                 clawback: None,
                 coin_ids: None,
                 auto_submit: false,
+                password: None,
             })
             .await)?;
         (built, sync.unit.ticker.clone(), sync.unit.precision)
@@ -247,6 +254,7 @@ async fn send(client: &Client, args: SendArgs, json: bool) -> Result<()> {
             auto_submit: true,
             partial: false,
             aggregated_signature: None,
+            password: std::env::var(PASSWORD_VAR).ok().map(Password::new),
         })
         .await)?;
 

@@ -27,7 +27,7 @@ import { LoadingButton } from '@/components/ui/loading-button';
 import { FeeAmountInput } from '@/components/ui/masked-input';
 import { Switch } from '@/components/ui/switch';
 import { useWallet } from '@/contexts/WalletContext';
-import { useBiometric } from '@/hooks/useBiometric';
+import { usePassword } from '@/hooks/usePassword';
 import { useDefaultFee } from '@/hooks/useDefaultFee';
 import { useErrors } from '@/hooks/useErrors';
 import { xchandlesEnabled } from '@/lib/features';
@@ -138,7 +138,7 @@ async function activeAccount(): Promise<string | null> {
 export function WalletConnectProvider({ children }: { children: ReactNode }) {
   const { isReadOnly } = useWallet();
   const { addError } = useErrors();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
 
   const [signClient, setSignClient] = useState<Awaited<
     ReturnType<typeof SignClient.init>
@@ -232,7 +232,7 @@ export function WalletConnectProvider({ children }: { children: ReactNode }) {
 
       try {
         result = await handleCommand(method, request.params.request.params, {
-          promptIfEnabled,
+          authenticate,
           isReadOnly,
         });
       } catch (error) {
@@ -265,7 +265,7 @@ export function WalletConnectProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [signClient, addError, promptIfEnabled, isReadOnly, respondWithError],
+    [signClient, addError, authenticate, isReadOnly, respondWithError],
   );
 
   useEffect(() => {

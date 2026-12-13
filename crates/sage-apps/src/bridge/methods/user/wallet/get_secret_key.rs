@@ -53,10 +53,11 @@ impl BridgeMethod for WalletGetSecretKey {
         let (_, fingerprint) = current_scoped_wallet(&ctx, &sage)?;
 
         let response = sage
-            .get_secret_key(GetSecretKey { fingerprint })
-            .map_err(|err| {
-                BridgeMethodHandleError::internal_error(format!("{} failed: {err}", self.name()))
-            })?;
+            .get_secret_key(GetSecretKey {
+                fingerprint,
+                password: tools.password.cloned(),
+            })
+            .map_err(|err| BridgeMethodHandleError::wallet_error(self.name(), &err))?;
 
         Ok(Box::new(response))
     }

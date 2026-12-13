@@ -15,14 +15,14 @@ use chia_wallet_sdk::{
     prelude::*,
 };
 use indexmap::IndexMap;
-use sage_api::{Unit, XCH};
+use sage_api::{Password, Unit, XCH, password_bytes};
 use sage_config::{
     Config, Network, NetworkList, OldConfig, OldNetwork, WALLET_CONFIG_VERSION,
     Wallet as WalletEntry, WalletConfig, WalletKind as ConfigWalletKind, is_old_config,
     migrate_config, migrate_networks,
 };
 use sage_database::{Database, SharedDatabase};
-use sage_keychain::Keychain;
+use sage_keychain::{Keychain, PasswordChange};
 use sage_wallet::{
     PeerState, SyncCommand, SyncEvent, SyncManager, SyncOptions, Timeouts, Wallet, WalletError,
     WalletKind,
@@ -719,15 +719,27 @@ impl Sage {
             .is_some_and(|wallet| matches!(wallet.kind, WalletKind::Watch))
     }
 
+    /// Whether the open wallet's key needs a password to sign.
+    pub fn is_password_protected(&self) -> bool {
+        self.wallet
+            .as_ref()
+            .is_some_and(|wallet| self.keychain.is_password_protected(wallet.fingerprint))
+    }
+
     /// The secret key that signs for the wallet. Watch wallets never have one, and cold BLS
     /// wallets only have their public key.
-    pub(crate) fn master_secret_key(&self, wallet: &Wallet) -> Result<SecretKey> {
+    pub(crate) fn master_secret_key(
+        &self,
+        wallet: &Wallet,
+        password: Option<&Password>,
+    ) -> Result<SecretKey> {
         if matches!(wallet.kind, WalletKind::Watch) {
             return Err(WalletError::WatchOnly.into());
         }
 
-        let (_mnemonic, Some(master_sk)) =
-            self.keychain.extract_secrets(wallet.fingerprint, b"")?
+        let (_mnemonic, Some(master_sk)) = self
+            .keychain
+            .extract_secrets(wallet.fingerprint, password_bytes(password))?
         else {
             return Err(Error::NoSigningKey);
         };
@@ -812,6 +824,18 @@ impl Sage {
                 Ok(())
             },
         )
+    }
+
+    /// Saves the keychain with a key's new password, which only takes effect once it's saved.
+    pub(crate) fn save_password_change(&mut self, change: PasswordChange) -> Result<()> {
+        self.ensure_writable()?;
+
+        write_atomic(
+            &self.path.join("keys.bin"),
+            self.keychain.to_bytes_with(&change)?,
+        )?;
+        self.keychain.apply_password_change(change);
+        Ok(())
     }
 
     pub fn save_keychain(&self) -> Result<()> {
@@ -1125,6 +1149,7 @@ mod tests {
         sage.delete_wallet(DeleteWallet {
             fingerprint: fingerprints[0],
             delete_keys: true,
+            password: None,
         })
         .await?;
         let reopened = load(dir.path())?;
@@ -1275,8 +1300,9 @@ mod tests {
             let request = DeleteWallet {
                 fingerprint,
                 delete_keys: true,
+                password: None,
             };
-            assert!(sage.delete_wallet(request).await.is_err());
+            assert!(sage.delete_wallet(request.clone()).await.is_err());
             if blocked == "database" {
                 fs::remove_file(&target)?;
             } else {

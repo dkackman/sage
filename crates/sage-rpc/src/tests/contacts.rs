@@ -673,6 +673,7 @@ async fn test_contacts_and_handles_are_shared_per_network() -> Result<()> {
     app.delete_wallet(DeleteWallet {
         fingerprint: first,
         delete_keys: true,
+        password: None,
     })
     .await?;
     app.login(Login {

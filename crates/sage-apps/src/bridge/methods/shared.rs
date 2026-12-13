@@ -1,4 +1,5 @@
 use async_trait::async_trait;
+use sage_api::{ErrorKind, Password};
 use serde::de::DeserializeOwned;
 
 use crate::{
@@ -87,6 +88,8 @@ pub(crate) struct BridgeTools<'a> {
     pub app_handle: &'a tauri::AppHandle,
     pub app_state: &'a tauri::State<'a, AppState>,
     pub host_state: &'a tauri::State<'a, AppsHostState>,
+    /// The wallet's password, if the user entered one while approving the request.
+    pub password: Option<&'a Password>,
 }
 
 #[derive(Debug, Clone)]
@@ -112,6 +115,16 @@ impl BridgeMethodHandleError {
 
     pub(super) fn internal_error(message: impl Into<String>) -> Self {
         Self::new("internal_error", message)
+    }
+
+    /// A failed wallet request, where a missing or wrong password gets its own code.
+    pub(super) fn wallet_error(method: &str, error: &sage::Error) -> Self {
+        let message = format!("{method} failed: {error}");
+
+        match error.kind() {
+            ErrorKind::Password => Self::new("incorrect_password", message),
+            _ => Self::internal_error(message),
+        }
     }
 }
 

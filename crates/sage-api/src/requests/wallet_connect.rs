@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::Amount;
+use crate::{Amount, Password};
 
 /// Filter unlocked coins from a list
 #[cfg_attr(
@@ -190,6 +190,10 @@ pub struct SignMessageWithPublicKey {
     pub message: String,
     /// Public key to use for signing
     pub public_key: String,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with message signature
@@ -277,6 +281,10 @@ pub struct SignMessageByAddress {
     pub message: String,
     /// Address whose key to use
     pub address: String,
+    /// The wallet's password, if it has one. Needed when the request signs or reveals secrets
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(nullable = true))]
+    pub password: Option<Password>,
 }
 
 /// Response with signed message

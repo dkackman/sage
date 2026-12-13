@@ -76,7 +76,11 @@ async fn adds_and_deletes_keys_without_wallets() -> Result<()> {
         "{error}"
     );
 
-    app.delete_key(DeleteKey { fingerprint }).await?;
+    app.delete_key(DeleteKey {
+        fingerprint,
+        password: None,
+    })
+    .await?;
     assert!(app.get_keys(GetKeys {}).await?.keys.is_empty());
 
     Ok(())
@@ -96,7 +100,10 @@ async fn wallet_keys_follow_their_wallets() -> Result<()> {
 
     // The key can't be removed while the wallet uses it.
     let error = app
-        .delete_key(DeleteKey { fingerprint })
+        .delete_key(DeleteKey {
+            fingerprint,
+            password: None,
+        })
         .await
         .expect_err("the key is in use");
     assert!(error.to_string().contains("used by a wallet"), "{error}");
@@ -105,12 +112,16 @@ async fn wallet_keys_follow_their_wallets() -> Result<()> {
     app.delete_wallet(DeleteWallet {
         fingerprint,
         delete_keys: true,
+        password: None,
     })
     .await?;
     assert!(app.get_keys(GetKeys {}).await?.keys.is_empty());
 
     let error = app
-        .delete_key(DeleteKey { fingerprint })
+        .delete_key(DeleteKey {
+            fingerprint,
+            password: None,
+        })
         .await
         .expect_err("the key is gone");
     assert!(error.to_string().contains("Unknown fingerprint"), "{error}");
@@ -134,7 +145,10 @@ async fn a_mnemonic_can_be_added_to_a_stored_secret_key() -> Result<()> {
     assert_eq!(fingerprint, master_sk.public_key().get_fingerprint());
 
     let secrets = app
-        .get_secret_key(GetSecretKey { fingerprint })
+        .get_secret_key(GetSecretKey {
+            fingerprint,
+            password: None,
+        })
         .await?
         .secrets
         .expect("secrets are missing");
@@ -147,7 +161,10 @@ async fn a_mnemonic_can_be_added_to_a_stored_secret_key() -> Result<()> {
     .await?;
 
     let secrets = app
-        .get_secret_key(GetSecretKey { fingerprint })
+        .get_secret_key(GetSecretKey {
+            fingerprint,
+            password: None,
+        })
         .await?
         .secrets
         .expect("secrets are missing");

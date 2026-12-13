@@ -1,6 +1,6 @@
 import { commands, KeyInfo, SecretKeyInfo, WalletInfo } from '@/bindings';
-import { useBiometric } from '@/hooks/useBiometric';
 import { useErrors } from '@/hooks/useErrors';
+import { usePassword } from '@/hooks/usePassword';
 import { Trans } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { Spoiler } from 'spoiled';
@@ -20,15 +20,17 @@ export function KeyDetailsDialog({
   onClose,
 }: KeyDetailsDialogProps) {
   const { addError } = useErrors();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
   const { currentTheme } = useTheme();
   const [secrets, setSecrets] = useState<SecretKeyInfo | null>(null);
 
-  // A successful prompt changes `promptIfEnabled`, which mustn't fetch the secrets again.
-  const promptRef = useRef(promptIfEnabled);
+  // A successful prompt changes `authenticate`, which mustn't fetch the secrets again.
+  const authenticateRef = useRef(authenticate);
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    promptRef.current = promptIfEnabled;
-  }, [promptIfEnabled]);
+    authenticateRef.current = authenticate;
+    onCloseRef.current = onClose;
+  }, [authenticate, onClose]);
 
   const fingerprint = keyInfo?.fingerprint ?? null;
   const hasSecrets = keyInfo?.has_secrets ?? false;
@@ -41,10 +43,12 @@ export function KeyDetailsDialog({
     let cancelled = false;
 
     (async () => {
-      if (!(await promptRef.current())) return;
+      const auth = await authenticateRef.current(fingerprint);
+      if (cancelled) return;
+      if (!auth) return onCloseRef.current();
 
       commands
-        .getSecretKey({ fingerprint })
+        .getSecretKey({ fingerprint, password: auth.password })
         .then((data) => {
           if (!cancelled) setSecrets(data.secrets);
         })

@@ -52,6 +52,7 @@ pub(super) fn send(
         confirmed_handles,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     }
 }
 
@@ -196,6 +197,7 @@ async fn test_send_to_handle_records_last_sent_address() -> Result<()> {
         auto_submit: true,
         partial: false,
         aggregated_signature: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -289,6 +291,7 @@ async fn test_handle_changed_before_submission_is_not_submitted() -> Result<()> 
         auto_submit: true,
         partial: false,
         aggregated_signature: None,
+        password: None,
     };
 
     let error = app.sign_coin_spends(sign()).await.unwrap_err();
@@ -344,6 +347,7 @@ async fn test_bulk_send_reports_each_recipient() -> Result<()> {
         auto_submit: false,
         confirmed_handles: vec![],
         fee_per_cost: None,
+        password: None,
     };
 
     let error = app
@@ -458,6 +462,7 @@ async fn test_offer_with_pending_handle_transfer() -> Result<()> {
             confirmed_handles: vec![],
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?
         .offer;
@@ -481,6 +486,7 @@ async fn test_offer_with_pending_handle_transfer() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: false,
         fee_per_cost: None,
+        password: None,
     };
 
     // The handle can't be checked, so the offer can't be taken.
@@ -555,6 +561,7 @@ async fn test_offer_nft_named_like_a_handle_is_not_a_claim() -> Result<()> {
             confirmed_handles: vec![],
             pre_split_fee: None,
             pre_split_fee_per_cost: None,
+            password: None,
         })
         .await?
         .offer;
@@ -573,6 +580,7 @@ async fn test_offer_nft_named_like_a_handle_is_not_a_claim() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: false,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
 

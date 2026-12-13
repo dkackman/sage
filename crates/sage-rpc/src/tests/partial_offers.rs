@@ -65,6 +65,7 @@ fn take(offer: &str, amount: Option<u64>, auto_submit: bool) -> TakeOffer {
         fee: Amount::u64(0),
         fee_per_cost: None,
         auto_submit,
+        password: None,
     }
 }
 
@@ -129,6 +130,7 @@ async fn setup(app: &mut TestApp) -> Result<(u32, u32, String)> {
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -152,6 +154,7 @@ async fn make(app: &mut TestApp, cat_id: &str) -> Result<(String, String)> {
             fee: Amount::u64(0),
             fee_per_cost: None,
             coin_ids: None,
+            password: None,
         })
         .await?;
 
@@ -237,6 +240,7 @@ async fn test_partial_offer_lifecycle() -> Result<()> {
             fee: Amount::u64(0),
             fee_per_cost: None,
             auto_submit: false,
+            password: None,
         })
         .await
         .is_err()
@@ -248,6 +252,7 @@ async fn test_partial_offer_lifecycle() -> Result<()> {
         fee: Amount::u64(0),
         fee_per_cost: None,
         auto_submit: true,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -322,6 +327,7 @@ async fn test_partial_offer_lifecycle() -> Result<()> {
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     })
     .await?;
 
@@ -362,6 +368,7 @@ async fn test_partial_offer_lifecycle() -> Result<()> {
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     })
     .await?;
     wait_for_offer(&app, &offer_id, |record| {
@@ -556,6 +563,7 @@ async fn test_partial_offer_with_funds_survives_deleting_offers() -> Result<()> 
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     };
 
     let mut cancelled = app.cancel_offer(cancel.clone()).await;
@@ -619,6 +627,7 @@ async fn test_partial_offer_found_on_chain_is_imported() -> Result<()> {
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     };
     assert!(app.cancel_offer(cancel.clone()).await.is_err());
 
@@ -675,6 +684,7 @@ async fn test_partial_offer_view_adds_up_its_fills() -> Result<()> {
             fee: Amount::u64(0),
             fee_per_cost: None,
             coin_ids: None,
+            password: None,
         })
         .await?;
     let (encoded, offer_id) = (response.offer, response.offer_id);
@@ -716,6 +726,7 @@ async fn test_partial_offer_view_adds_up_its_fills() -> Result<()> {
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     };
     app.cancel_offer(cancel).await?;
     wait_for_offer(&app, &offer_id, |record| {
@@ -756,6 +767,7 @@ async fn test_wallet_data_is_kept_while_a_partial_offer_holds_funds() -> Result<
             .delete_wallet(DeleteWallet {
                 fingerprint: alice,
                 delete_keys,
+                password: None,
             })
             .await
             .expect_err("the wallet has a partial offer that holds funds");
@@ -799,6 +811,7 @@ async fn test_reversed_claw_back_blocks_deleting_the_wallet_data() -> Result<()>
         fee_per_cost: None,
         auto_submit: true,
         coin_ids: None,
+        password: None,
     })
     .await?;
     wait_for_offer(&app, &offer_id, |record| {
@@ -882,6 +895,7 @@ async fn test_unreadable_wallet_database_is_not_deleted() -> Result<()> {
         .delete_wallet(DeleteWallet {
             fingerprint: 4242,
             delete_keys: false,
+            password: None,
         })
         .await
         .expect_err("the database can't be checked");
@@ -928,6 +942,7 @@ async fn test_partial_offer_rejects_the_reserved_asset_id() -> Result<()> {
                 fee: Amount::u64(0),
                 fee_per_cost: None,
                 coin_ids: None,
+                password: None,
             })
             .await
             .expect_err("the reserved asset id can't be a CAT");
@@ -971,6 +986,7 @@ async fn test_partial_offer_for_another_variant_of_a_held_cat_is_not_taken() -> 
             fee: Amount::u64(0),
             fee_per_cost: None,
             coin_ids: None,
+            password: None,
         })
         .await?;
     wait_for_offer(&app, &response.offer_id, is_active).await?;

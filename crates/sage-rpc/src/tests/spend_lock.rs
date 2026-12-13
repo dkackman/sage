@@ -29,6 +29,7 @@ fn send(address: &str, auto_submit: bool) -> SendXch {
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     }
 }
 
@@ -50,6 +51,7 @@ fn offer(auto_import: bool) -> MakeOffer {
         coin_ids: None,
         pre_split_fee: None,
         pre_split_fee_per_cost: None,
+        password: None,
     }
 }
 
@@ -160,6 +162,7 @@ async fn send_doesnt_select_a_coin_a_concurrent_submission_spends() -> Result<()
             auto_submit: false,
             partial: false,
             aggregated_signature: None,
+            password: None,
         })
         .await?
         .spend_bundle;
@@ -226,6 +229,7 @@ async fn send_doesnt_select_a_coin_a_concurrent_take_spends() -> Result<()> {
                 fee: Amount::u64(0),
                 auto_submit: true,
                 fee_per_cost: None,
+                password: None,
             })),
             Box::pin(sage.send_xch(send(&address, true))),
         )

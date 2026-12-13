@@ -78,6 +78,7 @@ async fn asset_balance_leaves_offered_coins_out_of_spendable() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;
@@ -112,6 +113,7 @@ async fn asset_balance_leaves_offered_coins_out_of_spendable() -> Result<()> {
         coin_ids: None,
         pre_split_fee: None,
         pre_split_fee_per_cost: None,
+        password: None,
     })
     .await?;
 
@@ -145,6 +147,7 @@ async fn asset_balance_leaves_pending_coins_out_of_spendable() -> Result<()> {
         coin_ids: None,
         fee_per_cost: None,
         deduct_fee: false,
+        password: None,
     })
     .await?;
     assert_balance(&balance(&app, None, None).await?, 900, 0, 0);
@@ -205,6 +208,7 @@ async fn asset_balance_finds_dids_and_nfts_by_id() -> Result<()> {
         fee: Amount::u64(0),
         auto_submit: true,
         fee_per_cost: None,
+        password: None,
     })
     .await?;
     app.wait_for_coins().await;

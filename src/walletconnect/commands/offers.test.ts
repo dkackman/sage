@@ -39,7 +39,7 @@ const { onOffersChanged } = await import('@/lib/offerChanges');
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 
 const context = {
-  promptIfEnabled: () => Promise.resolve(true),
+  authenticate: () => Promise.resolve({ password: null }),
   isReadOnly: false,
 };
 
@@ -58,6 +58,7 @@ describe('chia_cancelOffer', () => {
     );
 
     expect(mocks.commands.cancelOffer).toHaveBeenCalledWith({
+      password: null,
       offer_id: 'abc',
       fee: 5,
       auto_submit: true,
@@ -140,7 +141,7 @@ describe('chia_cancelOffer', () => {
     await expect(
       handleCancelOffer(
         parseCommand('chia_cancelOffer', { id: 'abc', offChain: true }),
-        { ...context, promptIfEnabled: () => Promise.resolve(false) },
+        { ...context, authenticate: () => Promise.resolve(null) },
       ),
     ).rejects.toThrow('Authentication failed');
     expect(mocks.commands.deleteOffer).not.toHaveBeenCalled();
@@ -218,6 +219,7 @@ describe('chia_createOffer', () => {
     );
 
     expect(mocks.commands.makeOffer).toHaveBeenCalledWith({
+      password: null,
       fee: 3,
       offered_assets: [
         { asset_id: null, hidden_puzzle_hash: undefined, amount: 1000 },
@@ -284,9 +286,9 @@ describe('chia_createOffer', () => {
     // expired.
     const slowContext = {
       isReadOnly: false,
-      promptIfEnabled: () => {
+      authenticate: () => {
         vi.advanceTimersByTime(2 * 60 * 1000);
-        return Promise.resolve(true);
+        return Promise.resolve({ password: null });
       },
     };
 
@@ -350,6 +352,7 @@ describe('partial offers', () => {
     });
 
     expect(mocks.commands.makePartialOffer).toHaveBeenCalledWith({
+      password: null,
       offered_asset: {
         asset_id: null,
         hidden_puzzle_hash: undefined,
@@ -434,6 +437,7 @@ describe('partial offers', () => {
     );
 
     expect(mocks.commands.takeOffer).toHaveBeenCalledWith({
+      password: null,
       offer: 'partial1abc',
       fee: 0,
       amount: 25,
@@ -465,6 +469,7 @@ describe('partial offers', () => {
     );
 
     expect(mocks.commands.takeOffer).toHaveBeenCalledWith({
+      password: null,
       offer: 'offer1abc',
       fee: 3,
       amount: null,

@@ -25,8 +25,11 @@ vi.mock('react-toastify', () => ({
 }));
 vi.mock('@/bindings', () => ({ commands: { deleteWallet } }));
 vi.mock('@/hooks/useErrors', () => ({ useErrors: () => ({ addError }) }));
-vi.mock('@/hooks/useBiometric', () => ({
-  useBiometric: () => ({ promptIfEnabled }),
+vi.mock('@/hooks/usePassword', () => ({
+  usePassword: () => ({
+    authenticate: async () =>
+      (await promptIfEnabled()) ? { password: null } : null,
+  }),
 }));
 vi.mock('@/contexts/WalletContext', () => ({ useWallet: () => ({}) }));
 vi.mock('@/state', () => ({}));
@@ -156,6 +159,7 @@ it('respects key retention and clears only the deleted wallet’s refresh times'
   fireEvent.click(confirm);
   await waitFor(() => expect(setWallets).toHaveBeenCalledWith([]));
   expect(deleteWallet).toHaveBeenCalledWith({
+    password: null,
     fingerprint: 1,
     delete_keys: false,
   });
@@ -173,6 +177,7 @@ it('requests key removal by default and keeps the card on backend failure', asyn
   fireEvent.click(confirm);
   await waitFor(() => expect(addError).toHaveBeenCalledWith(error));
   expect(deleteWallet).toHaveBeenCalledWith({
+    password: null,
     fingerprint: 1,
     delete_keys: true,
   });

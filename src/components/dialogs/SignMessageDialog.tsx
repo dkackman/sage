@@ -2,8 +2,8 @@ import { commands, SignMessageByAddressResponse } from '@/bindings';
 import { AddressItem } from '@/components/AddressItem';
 import { CustomError } from '@/contexts/ErrorContext';
 import { useWallet } from '@/contexts/WalletContext';
-import { useBiometric } from '@/hooks/useBiometric';
 import { useErrors } from '@/hooks/useErrors';
+import { usePassword } from '@/hooks/usePassword';
 import {
   fromHexStrict,
   isValidHexBytes,
@@ -55,7 +55,7 @@ export function SignMessageDialog({
 }: SignMessageDialogProps) {
   const { addError } = useErrors();
   const { isReadOnly } = useWallet();
-  const { promptIfEnabled } = useBiometric();
+  const { authenticate } = usePassword();
 
   const addressId = useId();
   const messageId = useId();
@@ -96,12 +96,14 @@ export function SignMessageDialog({
         return;
       }
 
-      if (!(await promptIfEnabled())) return;
+      const auth = await authenticate();
+      if (!auth) return;
 
       setResult(
         await commands.signMessageByAddress({
           address: trimmed,
           message: `0x${toHex(bytes)}`,
+          password: auth.password,
         }),
       );
     } catch (error) {

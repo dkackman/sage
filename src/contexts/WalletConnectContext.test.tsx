@@ -92,8 +92,11 @@ vi.mock('@/hooks/useErrors', () => ({
   useErrors: () => ({ addError: host.addError }),
 }));
 
-vi.mock('@/hooks/useBiometric', () => ({
-  useBiometric: () => ({ promptIfEnabled: host.promptIfEnabled }),
+// Stable across renders, like the real hook's callback.
+const authenticate = async () =>
+  (await host.promptIfEnabled()) ? { password: null } : null;
+vi.mock('@/hooks/usePassword', () => ({
+  usePassword: () => ({ authenticate }),
 }));
 
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: () => 'macos' }));
